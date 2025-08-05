@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html style="font-size: 16px;" lang="pt"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    
+    <meta name="description" content="">
+    <title>Página Inicial</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='externojssecss/page2/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='externojssecss/page2/nicepage.css') }}">
+    <meta name="generator" content="Nicepage 7.7.3, nicepage.com">
+    <meta name="referrer" content="origin">
+    
+    
+    
+    <link id="u-theme-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
+    <script type="application/ld+json">{
+		"@context": "http://schema.org",
+		"@type": "Organization",
+		"name": ""
+}</script>
+    <meta name="theme-color" content="#478ac9">
+    <meta property="og:title" content="Página Inicial">
+    <meta property="og:type" content="website">
+  <meta data-intl-tel-input-cdn-path="intlTelInput/"></head>
+  <body data-home-page="Página-Inicial.html" data-home-page-title="Página Inicial" data-path-to-root="./" data-include-products="false" class="u-body u-xl-mode" data-lang="pt">
+    <section class="u-clearfix u-custom-color-1 u-section-1" id="block-1">
+      <div class="u-expanded-width u-radius u-shape u-shape-round u-white u-shape-1"></div>
+      <img class="u-image u-image-contain u-image-default u-image-1" src="{{ url_for('static', filename='externojssecss/page2/image-removebg-preview.png') }}" alt="" data-image-width="489" data-image-height="456">
+      <div class="u-palette-5-light-2 u-radius u-shape u-shape-round u-shape-2"></div>
+      <div class="u-form u-form-1">
+
+        <form id="form1"class="u-clearfix u-form-spacing-10 u-form-vertical u-inner-form" name="form" style="padding: 10px;">
+          <div class="u-form-group u-label-top">
+            <label for="email-ec6b" class="u-label u-text-custom-color-3">Nome do cliente</label>
+            <input type="text" placeholder="Nome do cliente" id="email-ec6b" name="colaborador" name="colaborador" class="u-border-1 u-border-white u-input u-input-rectangle u-text-custom-color-3" required>
+          </div>
+          <div class="u-form-group u-form-name u-form-partition-factor-2 u-label-top">
+            <label for="name-ec6b" class="u-label u-text-custom-color-3">Chave</label>
+            <input type="text" placeholder="chave/código" id="name-ec6b" id = "chave" name="chave" class="u-border-1 u-border-white u-input u-input-rectangle u-text-custom-color-3" required>
+          </div>
+          <div class="u-form-group u-form-partition-factor-2 u-label-top u-form-group-3">
+            <label for="text-cada" class="u-label u-text-custom-color-3">Senha</label>
+            <input type="text" placeholder="Senha" id="text-cada" id = "senha" name="senha" class="u-border-1 u-border-white u-input u-input-rectangle u-text-custom-color-3" required>
+          </div>
+          <div class="u-align-center u-form-group u-form-submit u-label-top">
+            <a onclick="enviarformulario1()" class="u-border-none u-btn u-btn-round u-btn-submit u-button-style u-gradient u-none u-radius u-btn-1">Enviar</a>
+            <input type="submit" value="submit" class="u-form-control-hidden">
+          </div>
+        </form>
+      </div>
+      <div class="u-gradient u-radius u-shape u-shape-round u-shape-3"></div>
+      <div class="u-form u-form-2">
+        <form  id="form2" action="https://forms.nicepagesrv.com/v2/form/process" class="u-clearfix u-form-spacing-10 u-form-vertical u-inner-form" source="email" name="form" style="padding: 10px;">
+          <div class="u-form-group u-label-top">
+            <label for="email-ec6b" class="u-label u-text-white">Nome do cliente</label>
+            <input type="text" placeholder="Nome do cliente" id = "nome" name="nome" class="u-border-1 u-border-white u-input u-input-rectangle u-text-custom-color-3" required>
+          </div>
+          <div class="u-form-group u-label-top u-form-group-6">
+            <label for="text-cada" class="u-label u-text-white">Senha</label>
+            <input type="text" placeholder="Senha" id = "senha" name="senha" class="u-border-1 u-border-white u-input u-input-rectangle u-text-custom-color-3" required>
+          </div>
+          <div class="u-align-center u-form-group u-form-submit u-label-top">
+            <a onclick="enviarformulario2()" class="u-border-none u-btn u-btn-round u-btn-submit u-button-style u-gradient u-none u-radius u-text-custom-color-2 u-btn-2">Consultar</a>
+            <input type="submit" value="submit" class="u-form-control-hidden">
+          </div>
+          <div class="u-form-send-message u-form-send-success"> Obrigado! A sua mensagem foi enviada. </div>
+          <div class="u-form-send-error u-form-send-message"> Não foi possível enviar a sua mensagem. Por favor, corrija os erros e tente novamente. </div>
+          <input type="hidden" value="" name="recaptchaResponse">
+          <input type="hidden" name="formServices" value="497346e3-d06d-196a-774c-d1def53bf2ff">
+        </form>
+      </div>
+      <h1 class="u-text u-text-custom-color-3 u-text-default u-text-1">Cadastrar </h1>
+      <h1 class="u-text u-text-default u-text-white u-text-2" >Consultar </h1>
+    </section>
+<script>
+  function enviarformulario1() {
+    console.log('oi')
+    const formData1 = new FormData(document.getElementById('form1'));
+    // Enviar os dados combinados via fetch para o servidor
+    fetch('https://diaslima.click:7000/cadastrarclienteexterno', {
+      method: 'POST',
+      body: formData1 // Enviando os dados combinados
+    })
+    .then(response => response.json()) // Esperamos um JSON do servidor
+    .then(data => {
+      console.log('Resposta do servidor:', data);
+      alert(data);
+    })
+  };
+  function enviarformulario2() {
+    console.log('oi')
+    const formData1 = new FormData(document.getElementById('form2'));
+    // Enviar os dados combinados via fetch para o servidor
+    fetch('https://diaslima.click:7000/consultarclienteexterno', {
+      method: 'POST',
+      body: formData1 // Enviando os dados combinados
+    })
+    .then(response => response.json()) // Esperamos um JSON do servidor
+    .then(data => {
+      console.log('Resposta do servidor:', data);
+      alert(data);
+    })
+  };
+
+</script>
+</body></html>

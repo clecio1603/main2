@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados Editáveis</title>
+    <!-- Incluindo o Bootstrap CSS -->
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        .menu-toggle {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+        .sidebar-container {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: 250px;
+            height: 100%;
+        }
+        .main-content {
+            margin-left: 270px;
+            padding: 20px;
+        }
+        .border-red {
+            border: 2px solid red;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/portal1">Início</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container">
+            <h1 class="mb-4"> Adicionais</h1>
+            <form action="{{ url_for('second.adicionais') }}" method="post">
+                <div class="form-group">
+                    <label for="carga-horaria" style="display: inline;">Carga Horária:</label>
+                    <input type="text" class="form-control" id="carga-horaria" name="cargahoraria" value="{{ cargahoraria }}" style="width: 100px; display: inline;">
+                    {% if cargahoraria == '@180@' %}
+                        <div class="alert alert-danger" style="display: inline; margin-left: 10px;">Carga horária não identificada, defina o valor.</div>
+                        <img src="{{ url_for('static', filename='imgdoc/attention_3-512.webp') }}" alt="Atenção" style="width: 20px; margin-left: 5px;">
+                    {% endif %}
+                </div>
+                <table class="table table-bordered table-striped">
+                    <button type="submit" class="btn btn-primary">Confirmar</button>
+                    <button type="reset" class="btn btn-secondary">Resetar</button>
+                    <button type="button" class="btn btn-secondary" id="clear-btn">Limpar</button>
+                    <button type="button" class="btn btn-info" id="validate-btn">Validar Todos</button> <!-- Botão Validar -->
+
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Data</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in data %}
+                        {% set valor_float = item.valor.replace('.', '').replace(',', '.')|float %}
+                        {% if item.valor != '0,00' %}
+                        <tr>
+                            <td><input type="text" class="form-control" name="tipo" value="{{ item.tipo }}"></td>
+                            <td><input type="text" class="form-control" name="data" value="{{ item.data }}"></td>
+                            <td>
+                                <input type="text" class="form-control valor-field" name="valor" 
+                                       value="{{ '#' if valor_float < 100 else '' }}{{ item.valor }}">
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </form>
+        </div>
+    </div>
+    <!-- Incluindo o Bootstrap JS e dependências -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        // Função para limpar os inputs
+        document.getElementById('clear-btn').addEventListener('click', function() {
+            const form = document.querySelector('form');
+            const inputs = form.querySelectorAll('input[type="text"]');
+            
+            inputs.forEach(input => {
+                input.value = '';
+            });
+        });
+
+        // Função para remover o "#" ao clicar no campo "valor"
+        document.querySelectorAll('.valor-field').forEach(function(element) {
+            if (element.value.startsWith('#')) {
+                element.classList.add('border-red'); // Adiciona borda vermelha se tiver "#"
+            }
+
+            element.addEventListener('focus', function() {
+                if (this.value.startsWith('#')) {
+                    this.value = this.value.slice(1); // Remove o "#"
+                    this.classList.remove('border-red'); // Remove borda vermelha
+                }
+            });
+        });
+
+        // Função para validar e remover todos os "#"
+        document.getElementById('validate-btn').addEventListener('click', function() {
+            document.querySelectorAll('.valor-field').forEach(function(element) {
+                if (element.value.startsWith('#')) {
+                    element.value = element.value.slice(1); // Remove o "#"
+                    element.classList.remove('border-red'); // Remove borda vermelha
+                }
+            });
+        });
+    </script>
+</body>
+</html>

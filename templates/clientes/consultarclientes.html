@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Pesquisa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .form-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .form-group button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            background-color: #007bff;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+            transition: background-color 0.3s;
+        }
+        .form-group button.secondary {
+            background-color: #6c757d;
+        }
+        .form-group button:hover {
+            background-color: #0056b3;
+        }
+        .form-group button.secondary:hover {
+            background-color: #5a6268;
+        }
+        .table-container {
+            width: 100%;
+            max-width: 1000px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="form-container">
+            <form action="/pesquisarcliente" method="POST">
+                <div class="form-group">
+                    <label for="cpf">CPF:</label>
+                    <input type="text" id="cpf" name="cpf" maxlength="14" oninput="formatCPF(this)">
+                </div>
+                <div class="form-group">
+                    <label for="token">Token:</label>
+                    <input type="text" id="token" name="token">
+                </div>
+                <div class="form-group">
+                    <button type="submit" name="action" value="search_cpf">Pesquisar CPF</button>
+                    <button type="submit" name="action" value="search_token" class="secondary">Pesquisar Token</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Criador</th>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Senha</th>
+                        <th>Observações<th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Dados serão inseridos aqui via Flask -->
+                    {% for row in dados %}
+                    <tr>
+                        <td>{{ row[0] }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td>{{ row[3] }}</td>
+                        <td>{{ row[4] }}</td>
+                        <td>{{ row[5] }}<td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        function formatCPF(input) {
+            // Remove caracteres não numéricos
+            let value = input.value.replace(/\D/g, '');
+
+            // Adiciona pontos e hífen no formato XXX.XXX.XXX-XX
+            value = value.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+            value = value.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+            value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+
+            input.value = value;
+        }
+    </script>
+</body>
+</html>

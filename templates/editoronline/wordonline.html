@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Texto com Quill e Bootstrap</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Quill CSS -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        #editor-container {
+            height: 700px; /* Ajuste conforme necessário */
+        }
+        
+        /* Ensure Arial font is available */
+        .ql-font-arial { font-family: Arial, sans-serif; }
+        .ql-font-serif { font-family: serif; }
+        .ql-font-sans-serif { font-family: sans-serif; }
+        
+        /* Bootstrap overrides */
+        body {
+            background-color: #f8f9fa;
+        }
+        h1 {
+            color: #343a40;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12">
+                <h1 class="mb-4 text-center">Editor de Texto</h1>
+                <!-- Formulário com Quill Editor -->
+                <form action="/convert-to-word" method="POST">
+                    <div id="editor-container" name="content" class="border rounded p-3"></div>
+                    <button type="submit" class="btn btn-primary mt-3">Gerar Documento Word</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quill JS -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- Custom JS -->
+    <script>
+        // Criação da lista de tamanhos de fonte personalizados
+        function generateSizeOptions() {
+            const sizes = [];
+            for (let i = 1; i <= 100; i++) {
+                sizes.push(`${i}px`);
+            }
+            return sizes;
+        }
+
+        // Inicialização do Quill
+        var quill = new Quill('#editor-container', {
+            theme: 'snow',
+            modules: {
+                toolbar: {
+                    container: [
+                        [{ 'header': [1, 2, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'color': [] }, { 'background': [] }],
+                        [{ 'script': 'sub' }, { 'script': 'super' }],
+                        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                        [{ 'indent': '-1' }, { 'indent': '+1' }],
+                        [{ 'align': [] }],
+                        ['link', 'image', 'video'],
+                        ['clean'],
+                        [{ 'font': ['arial', 'serif', 'sans-serif'] }],
+                        [{ 'size': generateSizeOptions() }],
+                        ['blockquote', 'code-block'],
+                        [{ 'direction': 'rtl' }]
+                    ],
+                    handlers: {
+                        'size': function() {
+                            const size = prompt('Digite o tamanho da fonte (ex: 12px)');
+                            if (size && /^\d+px$/.test(size)) {
+                                var range = quill.getSelection();
+                                if (range) {
+                                    quill.format('size', size);
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            formats: [
+                'header', 'bold', 'italic', 'underline', 'strike',
+                'color', 'background', 'script', 'list', 'bullet',
+                'indent', 'align', 'link', 'image', 'video',
+                'clean', 'font', 'size', 'blockquote', 'code-block', 'direction'
+            ]
+        });
+
+        // Registro dos tamanhos de fonte personalizados
+        var Size = Quill.import('attributors/style/size');
+        Size.whitelist = generateSizeOptions();
+        Quill.register(Size, true);
+
+        // Registro das fontes personalizadas
+        var Font = Quill.import('formats/font');
+        Font.whitelist = ['arial', 'serif', 'sans-serif'];
+        Quill.register(Font, true);
+    </script>
+</body>
+</html>

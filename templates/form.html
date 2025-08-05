@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #e3f2fd; /* Fundo azul claro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .login-container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 600px;
+            max-width: 600px; /* Expande a caixa de login */
+        }
+        .login-container h2 {
+            margin-bottom: 20px;
+            color: #0d47a1; /* Azul escuro */
+        }
+        .form-control {
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .btn-custom {
+            background-color: #1565c0; /* Azul intermediário */
+            color: white;
+            width: 100%;
+            border-radius: 5px;
+        }
+        .btn-custom:hover {
+            background-color: #0d47a1; /* Azul mais escuro */
+            border-radius: 15px;
+        }
+        .alert {
+            margin-top: 20px;
+        }
+        .input-group-append .btn {
+            border-radius: 0 5px 5px 0;
+        }
+        .logo {
+            max-width: 200px; /* Ajuste conforme necessário */
+            margin-bottom: 20px;
+        }
+        .outer-container {
+            background-color: #1A2B44;
+            padding: 40px; /* Ajuste conforme necessário para controlar o preenchimento ao redor do container branco */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: auto; /* Permite que a largura seja definida pelo conteúdo interno */
+            max-width: 700x; /* Expande a caixa de login */
+            height: auto; /* Permite que a altura seja definida pelo conteúdo interno */
+            margin: 20px auto; /* Adiciona espaço ao redor e centraliza horizontalmente */
+            border-radius: 15px; /* Adiciona bordas arredondadas */
+        }
+    </style>
+</head>
+<body>
+    <div class="outer-container">
+        <div class="login-container">
+            <img src="{{ url_for('static', filename='imgdoc/logodiaslima.jpg') }}" alt="Logo" class="logo">
+            {% if message %}
+            <div class="alert alert-danger" role="alert">
+                {{ message }}
+            </div>
+            {% endif %}
+            <form id="loginForm" action="/login" method="post" onsubmit="return validateForm()">
+                <div class="form-group">
+                    <input type="text" class="form-control" id="login" name="login" placeholder="Login">
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="senha" name="senha" placeholder="Senha">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
+                                <i id="eyeIcon" class="fa fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>                      
+                <button type="submit" class="btn btn-custom">Entrar</button>
+            </form>
+            <div class="alert alert-danger" id="errorAlert" style="display: none;">
+                Por favor, preencha todos os campos.
+            </div>
+        </div>
+    <div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        function validateForm() {
+            var login = document.getElementById('login').value;
+            var senha = document.getElementById('senha').value;
+            var errorAlert = document.getElementById('errorAlert');
+    
+            if (login === '' || senha === '') {
+                errorAlert.style.display = 'block';
+                return false;
+            } else {
+                errorAlert.style.display = 'none';
+                return true;
+            }
+        }
+    
+        function togglePasswordVisibility() {
+            var senhaInput = document.getElementById('senha');
+            var eyeIcon = document.getElementById('eyeIcon');
+    
+            if (senhaInput.type === 'password') {
+                senhaInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            } else {
+                senhaInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Períodos de Contribuição</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        .periodo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container mt-5">
+            <h2 class="mb-4">Dados Pessoais</h2>
+            <form id="formContribuicao">
+                <div class="form-group">
+                    <label for="dataNascimento">Data de Nascimento:</label>
+                    <input type="date" id="dataNascimento" name="dataNascimento" class="form-control" required onchange="verificarIdade()">
+                </div>
+                <div class="form-group">
+                    <label for="genero">Gênero:</label>
+                    <select id="genero" name="genero" class="form-control" required onchange="atualizarDiasNecessarios()">
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="homem">Homem</option>
+                        <option value="mulher">Mulher</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tipoProfissao">Tipo de Profissão:</label>
+                    <select id="tipoProfissao" name="tipoProfissao" class="form-control" required onchange="atualizarDiasNecessarios()">
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="professor">Professor</option>
+                        <option value="policialFederal">Policial Federal</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="porcentagem">Porcentagem de Pedágio:</label>
+                    <input type="number" id="porcentagem" name="porcentagem" class="form-control" min="0" max="100" value="0" onchange="calcularTotalFinal()">
+                </div>
+                
+                <h3>Requisitos para Aposentadoria</h3>
+                <p id="requisitosAposentadoria"></p>
+                
+                <h2 class="mb-4">Períodos de Contribuição</h2>
+                <div class="periodo">
+                    <label for="inicio-1">Início do Período:</label>
+                    <input type="date" id="inicio-1" name="inicio[]" class="form-control" onchange="calcularDiferenca(1)">
+                    <label for="fim-1">Fim do Período:</label>
+                    <input type="date" id="fim-1" name="fim[]" class="form-control" onchange="calcularDiferenca(1)">
+                    <span id="diferenca-1">Diferença: 0 dias</span>
+                </div>
+            </form>
+            
+            <button type="button" class="btn btn-success" onclick="adicionarPeriodo()">Adicionar Período</button>
+            <button type="button" class="btn btn-danger" onclick="removerPeriodo()">Remover Último Período</button>
+
+            <h3>Total de Dias Contribuídos: <span id="totalDias">0</span></h3>
+            <h3>Dias Necessários para Aposentadoria: <span id="diasNecessarios">0</span></h3>
+            <h3>Dias Faltantes: <span id="diasFaltantes">0</span></h3>
+            <h3>Total Final com Pedágio: <span id="totalFinal">0</span> dias</h3>
+            <h3>Total Faltante para Aposentadoria: <span id="totalFaltante">0</span> (anos, meses, dias)</h3>
+            <h3 id="mensagemIdade" class="mt-3"></h3>
+        </div>
+    </div>
+    <script>
+        let contador = 1;
+        let diasNecessarios = 0;
+
+        function atualizarDiasNecessarios() {
+            const genero = document.getElementById("genero").value;
+            const tipoProfissao = document.getElementById("tipoProfissao").value;
+            const requisitos = document.getElementById("requisitosAposentadoria");
+
+            if (tipoProfissao === "professor") {
+                if (genero === "homem") {
+                    diasNecessarios = 30 * 365; // 30 anos de contribuição para homens
+                    requisitos.innerHTML = "Requisitos para Professor: 57 anos de idade e 30 anos de contribuição.";
+                } else if (genero === "mulher") {
+                    diasNecessarios = 25 * 365; // 25 anos de contribuição para mulheres
+                    requisitos.innerHTML = "Requisitos para Professor: 52 anos de idade e 25 anos de contribuição.";
+                }
+            } else if (tipoProfissao === "policialFederal") {
+                if (genero === "homem") {
+                    diasNecessarios = 30 * 365; // 30 anos de contribuição para homens
+                    requisitos.innerHTML = "Requisitos para Policial Federal: 53 anos de idade e 30 anos de contribuição.";
+                } else if (genero === "mulher") {
+                    diasNecessarios = 30 * 365; // 30 anos de contribuição para mulheres
+                    requisitos.innerHTML = "Requisitos para Policial Federal: 52 anos de idade e 30 anos de contribuição.";
+                }
+            } else {
+                if (genero === "homem") {
+                    diasNecessarios = 35 * 365; // 35 anos para homens
+                    requisitos.innerHTML = "Requisitos para Aposentadoria: 60 anos de idade e 35 anos de contribuição.";
+                } else if (genero === "mulher") {
+                    diasNecessarios = 30 * 365; // 30 anos para mulheres
+                    requisitos.innerHTML = "Requisitos para Aposentadoria: 57 anos de idade e 30 anos de contribuição.";
+                }
+            }
+
+            document.getElementById("diasNecessarios").innerText = diasNecessarios;
+            calcularTotalFinal();
+        }
+
+        function adicionarPeriodo() {
+            contador++;
+            const form = document.getElementById("formContribuicao");
+
+            const novoPeriodo = document.createElement("div");
+            novoPeriodo.className = "periodo";
+
+            const labelInicio = document.createElement("label");
+            labelInicio.for = `inicio-${contador}`;
+            labelInicio.innerText = "Início do Período:";
+
+            const inputInicio = document.createElement("input");
+            inputInicio.type = "date";
+            inputInicio.id = `inicio-${contador}`;
+            inputInicio.name = "inicio[]";
+            inputInicio.className = "form-control";
+            inputInicio.onchange = () => calcularDiferenca(contador);
+
+            const labelFim = document.createElement("label");
+            labelFim.for = `fim-${contador}`;
+            labelFim.innerText = "Fim do Período:";
+
+            const inputFim = document.createElement("input");
+            inputFim.type = "date";
+            inputFim.id = `fim-${contador}`;
+            inputFim.name = "fim[]";
+            inputFim.className = "form-control";
+            inputFim.onchange = () => calcularDiferenca(contador);
+
+            const diferencaSpan = document.createElement("span");
+            diferencaSpan.id = `diferenca-${contador}`;
+            diferencaSpan.innerText = "Diferença: 0 dias";
+
+            novoPeriodo.appendChild(labelInicio);
+            novoPeriodo.appendChild(inputInicio);
+            novoPeriodo.appendChild(labelFim);
+            novoPeriodo.appendChild(inputFim);
+            novoPeriodo.appendChild(diferencaSpan);
+
+            form.appendChild(novoPeriodo);
+        }
+
+        function calcularDiferenca(numero) {
+            const inicio = document.getElementById(`inicio-${numero}`).value;
+            const fim = document.getElementById(`fim-${numero}`).value;
+
+            if (inicio && fim) {
+                const dataInicio = new Date(inicio);
+                const dataFim = new Date(fim);
+                const diferenca = Math.floor((dataFim - dataInicio) / (1000 * 60 * 60 * 24));
+
+                document.getElementById(`diferenca-${numero}`).innerText = `Diferença: ${diferenca} dias`;
+                atualizarTotalDias();
+            }
+        }
+
+        function atualizarTotalDias() {
+            let totalDias = 0;
+            const periodos = document.querySelectorAll('[id^="inicio-"]');
+            periodos.forEach((inicioInput, index) => {
+                const fimInput = document.getElementById(`fim-${index + 1}`);
+                if (inicioInput.value && fimInput.value) {
+                    const dataInicio = new Date(inicioInput.value);
+                    const dataFim = new Date(fimInput.value);
+                    totalDias += Math.floor((dataFim - dataInicio) / (1000 * 60 * 60 * 24));
+                }
+            });
+
+            document.getElementById("totalDias").innerText = totalDias;
+            calcularTotalFinal();
+        }
+
+        function calcularTotalFinal() {
+            const pedagio = parseFloat(document.getElementById("porcentagem").value) / 100;
+            const diasFaltantes = diasNecessarios - parseInt(document.getElementById("totalDias").innerText);
+            
+            if (diasFaltantes > 0) {
+                document.getElementById("diasFaltantes").innerText = diasFaltantes;
+            } else {
+                document.getElementById("diasFaltantes").innerText = 0;
+            }
+        
+            const diasComPedagio = diasFaltantes + (diasFaltantes * pedagio);
+            document.getElementById("totalFinal").innerText = diasComPedagio;
+        
+            // Cálculo de tempo restante
+            const anosRestantes = Math.floor(diasComPedagio / 365);
+            const mesesRestantes = Math.floor((diasComPedagio % 365) / 30);
+            const diasRestantes = diasComPedagio % 30;
+            document.getElementById("totalFaltante").innerText = `${anosRestantes} anos, ${mesesRestantes} meses, ${diasRestantes} dias`;
+        }
+        
+
+        function verificarIdade() {
+            const dataNascimento = document.getElementById("dataNascimento").value;
+            const idade = new Date().getFullYear() - new Date(dataNascimento).getFullYear();
+            document.getElementById("mensagemIdade").innerText = `Idade atual: ${idade} anos.`;
+        }
+    </script>
+</body>
+</html>

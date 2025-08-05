@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabela de Dados</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            padding: 20px;
+        }
+        .table-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .non-editable input {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+        }
+        .questionnaire {
+            margin-left: 20px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+        .error {
+            color: red;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/portal1">Início</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container">
+            <h1 class="text-center">Tabela de Dados</h1>
+            <form method="POST" action="/petdesvio2">
+                <div class="table-responsive table-container">
+                    <div class="table-section">
+                        <div class="text-center">
+                            <img id="meuGif" src="{{ url_for('static', filename='imgdoc/ZKZg.gif') }}" alt="Meu GIF" class="mt-3">
+                            <button type="submit" id='botao' class="btn btn-primary" onclick="showGif()" disabled>Gerar Tabela</button>
+                        </div>
+                        {% if mostrar_botoes %}
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('downloadpetdesvio2', filename=pdf_file) }}" class="btn btn-info">Download PDF</a>
+                            <a href="{{ url_for('downloadpetdesvio2', filename=excel_file) }}" class="btn btn-info">Download Excel</a>
+                        </div>
+                        {% endif %}
+                        <table class="table table-bordered">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Referência</th>
+                                    <th>Valor Antigo</th>
+                                    <th>Valor Novo</th>
+                                    <th>Diferença</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                {% for item in data %}
+                                <tr>
+                                    <td class="non-editable"><input type="text" class="form-control data-input" name="data[]" value="{{ item.data }}"></td>
+                                    <td class="non-editable"><input type="text" class="form-control" name="referencia[]" value="{{ item.referencia }}"></td>
+                                    <td class="non-editable"><input type="text" class="form-control" name="valorantigo[]" value="{{ item.valorantigo }}"></td>
+                                    <td><input type="text" class="form-control" name="valornovo[]" value="{{ item.valornovo }}"></td>
+                                    <td><input type="text" class="form-control" name="diferenca[]" value="{{ item.diferenca }}"></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="questionnaire">
+                        <h4>Verificação das Datas</h4>
+                        <div class="form-group">
+                            <label for="data-inicial">Data Inicial</label>
+                            <input type="text" class="form-control" id="data-inicial" name="data_inicial" required>
+                            <div id="error-inicial" class="error" style="display:none;">Data inicial inválida!</div>
+                        </div>
+                        {% if cumprimento %}
+                        <div class="form-group">
+                            <label for="datacitacao">Data da Citação</label>
+                            <input type="text" class="form-control" id="datacitacao" name="data_citacao" required>
+                        </div>
+                        {% endif %}
+                        <div class="form-group">
+                            <label for="data-final">Data Final</label>
+                            <input type="text" class="form-control" id="data-final" name="data_final" required>
+                            <div id="error-final" class="error" style="display:none;">Data final inválida!</div>
+                        </div>
+                        <button type="button" id="validar-botao" class="btn btn-success" onclick="validarDatas()">Validar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        const gif = document.getElementById('meuGif');
+        const botao = document.getElementById('botao');
+
+        function showGif() {
+            gif.style.display = 'block'; // Mostra o GIF
+        }
+
+        // Função para calcular e definir as datas mais antiga e mais recente
+        function setInitialAndFinalDates() {
+            const dateInputs = document.querySelectorAll('.data-input');
+            let dates = [];
+
+            dateInputs.forEach(input => {
+                dates.push(input.value);
+            });
+
+            dates.sort((a, b) => {
+                const [mesA, anoA] = a.split('/');
+                const [mesB, anoB] = b.split('/');
+                return new Date(anoA, mesA - 1) - new Date(anoB, mesB - 1);
+            });
+
+            const minDate = dates[0]; // Menor data
+            const maxDate = dates[dates.length - 1]; // Maior data
+
+            document.getElementById('data-inicial').value = minDate; // Corrigido para a data inicial
+            document.getElementById('data-final').value = maxDate; // Corrigido para a data final
+        }
+
+        // Função para validar a data de acordo com o intervalo permitido
+        function validarDatas() {
+            const dateInputs = document.querySelectorAll('.data-input');
+            let dates = [];
+
+            dateInputs.forEach(input => {
+                dates.push(input.value);
+            });
+
+            dates.sort((a, b) => {
+                const [mesA, anoA] = a.split('/');
+                const [mesB, anoB] = b.split('/');
+                return new Date(anoA, mesA - 1) - new Date(anoB - 1);
+            });
+
+            const minDate = dates[0]; // Menor data
+            const maxDate = dates[dates.length - 1]; // Maior data
+
+            const dataInicial = document.getElementById('data-inicial').value;
+            const dataFinal = document.getElementById('data-final').value;
+
+            const [initialMes, initialAno] = dataInicial.split('/');
+            const [finalMes, finalAno] = dataFinal.split('/');
+
+            // Conversão das datas mínima e máxima
+            const [minMes, minAno] = minDate.split('/');
+            const [maxMes, maxAno] = maxDate.split('/');
+            const minDateObj = new Date(minAno, minMes - 1);
+            const maxDateObj = new Date(maxAno, maxMes - 1);
+            const initialDateObj = new Date(initialAno, initialMes - 1);
+            const finalDateObj = new Date(finalAno, finalMes - 1);
+
+            let isValid = true;
+
+            // Resetar mensagens de erro
+            document.getElementById('error-inicial').style.display = 'none';
+            document.getElementById('error-final').style.display = 'none';
+
+            // Validação da data inicial e final
+            if (initialDateObj < minDateObj) {
+                document.getElementById('error-inicial').innerText = 'Data inicial não pode ser anterior à menor data!';
+                document.getElementById('error-inicial').style.display = 'block';
+                isValid = false;
+            }
+            if (finalDateObj > maxDateObj) {
+                document.getElementById('error-final').innerText = 'Data final não pode ser posterior à maior data!';
+                document.getElementById('error-final').style.display = 'block';
+                isValid = false;
+            }
+            if (initialDateObj > finalDateObj) {
+                document.getElementById('error-inicial').innerText = 'Data inicial não pode ser maior que a data final!';
+                document.getElementById('error-inicial').style.display = 'block';
+                isValid = false;
+            }
+
+            // Habilitar ou desabilitar o botão de geração de tabela
+            botao.disabled = !isValid;
+        }
+
+        // Chamar a função ao carregar a página
+        window.onload = setInitialAndFinalDates;
+        
+    </script>
+</body>
+</html>

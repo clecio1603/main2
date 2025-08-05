@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exibição de Códigos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        pre {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .toggle-section {
+            overflow: hidden;
+            transition: height 0.4s ease;
+            height: 0;
+        }
+        .toggle-section.show {
+            max-height: 1000px; /* valor alto o suficiente pro conteúdo */
+        }
+        .toggle-btn {
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            color: #007bff;
+            display: flex;
+            align-items: center;
+        }
+        .toggle-btn i {
+            margin-left: 5px;
+            transition: transform 0.3s;
+        }
+        .rotated {
+            transform: rotate(90deg);
+        }
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .image-container img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            background-color: #0056b3;
+        }
+        .copied-message {
+            display: none;
+            color: green;
+            font-weight: bold;
+            margin-top: 5px;
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+        </div>
+        
+    </div>
+    <div class="main-content">
+        <div class="container">
+            <h1 class="text-center mb-4">Visualização de Códigos</h1>
+            <div class="toggle-btn" onclick="toggleContent('eprocSection', 'arrow1')">
+                EPROC Código <i id="arrow1" class="fas fa-chevron-right"></i>
+            </div>
+            <div class="toggle-section" id="eprocSection">
+                <div class="image-container">
+                    <img src="{{ url_for('static', filename='imgdoc/1200x630wa-removebg-preview.png') }}" alt="Tipo de Código">
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Dr. Ricardo</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo1')">Copiar</button>
+                            <pre id="codigo1">{{ codigo1 }}</pre>
+                            <div class="copied-message" id="msg-codigo1">Copiado!</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Dr. Edson</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo2')">Copiar</button>
+                            <pre id="codigo2">{{ codigo2 }}</pre>
+                            <div class="copied-message" id="msg-codigo2">Copiado!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="toggle-btn" onclick="toggleContent('trf6Section','arrow2')">
+                TRF-6 Código <i id="arrow2" class="fas fa-chevron-right"></i>
+            </div>
+            <div class="toggle-section" id="trf6Section">
+                <div class="image-container">
+                    <img src="{{ url_for('static', filename='imgdoc/trf6.png') }}" alt="Tipo de Código" width="200">
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Dr. Ricardo</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo3')">Copiar</button>
+                            <pre id="codigo3">{{ codigo3 }}</pre>
+                            <div class="copied-message" id="msg-codigo3">Copiado!</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Dr. Edson (NÃO FUNCIONA)</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo4')">Copiar</button>
+                            <pre id="codigo4">{{ codigo3 }}</pre>
+                            <div class="copied-message" id="msg-codigo4">Copiado!</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Rafael Marquez</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo8')">Copiar</button>
+                            <pre id="codigo8">{{ codigo8 }}</pre>
+                            <div class="copied-message" id="msg-codigo8">Copiado!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toggle-btn" onclick="toggleContent('roraimaSection','arrow3')">
+                TJ RORAIMA Código <i id="arrow2" class="fas fa-chevron-right"></i>
+            </div>
+            <div class="toggle-section" id="roraimaSection">
+                <div class="image-container">
+                    <img src="{{ url_for('static', filename='imgdoc/tjroraima.png') }}" alt="Tipo de Código" width="200">
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Dr. Ricardo</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo5')">Copiar</button>
+                            <pre id="codigo5">{{ codigo5 }}</pre>
+                            <div class="copied-message" id="msg-codigo5">Copiado!</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Dr. Edson (NÃO FUNCIONA)</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo6')">Copiar</button>
+                            <pre id="codigo6">{{ codigo5 }}</pre>
+                            <div class="copied-message" id="msg-codigo6">Copiado!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="toggle-btn" onclick="toggleContent('trf4Section','arrow4')">
+                TRF-4 Código <i id="arrow4" class="fas fa-chevron-right"></i>
+            </div>
+            <div class="toggle-section" id="trf4Section">
+                <div class="image-container">
+                    <img src="{{ url_for('static', filename='imgdoc/trf4.png') }}" alt="Tipo de Código" width="200">
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title">Rafael Marquez</h5>
+                            <button class="copy-btn" onclick="copyCode('codigo7')">Copiar</button>
+                            <pre id="codigo7">{{ codigo7 }}</pre>
+                            <div class="copied-message" id="msg-codigo7">Copiado!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        
+    </script>
+    <script>
+        function atualizarCodigos() {
+            $.getJSON('/get_codigos', function(data) {
+                $('#codigo1').text(data.codigo1);
+                $('#codigo2').text(data.codigo2);
+                $('#codigo3').text(data.codigo3);
+                $('#codigo4').text(data.codigo3);
+                $('#codigo5').text(data.codigo4);
+                $('#codigo6').text(data.codigo5);
+                $('#codigo7').text(data.codigo7);
+                $('#codigo8').text(data.codigo8);
+            });
+        }
+    
+        // Atualiza os códigos a cada 50 segundos
+        setInterval(atualizarCodigos, 3000);
+    
+        // Atualiza ao carregar a página
+        $(document).ready(atualizarCodigos);
+
+        function toggleContent(sectionId, arrowId) {
+            const section = document.getElementById(sectionId);
+            const arrow = document.getElementById(arrowId);
+
+            if (section.style.height === '0px' || section.style.height === '') {
+                section.style.height = section.scrollHeight + "px";
+                arrow.classList.add("rotated");
+                arrow.classList.replace("fa-chevron-right", "fa-chevron-down");
+            } else {
+                section.style.height = section.scrollHeight + "px"; // força reflow
+                setTimeout(() => {
+                    section.style.height = "0";
+                }, 10);
+                arrow.classList.remove("rotated");
+                arrow.classList.replace("fa-chevron-down", "fa-chevron-right");
+            }
+        }
+        
+        function copyCode(id) {
+            let codeElement = document.getElementById(id);
+            let textArea = document.createElement("textarea");
+            textArea.value = codeElement.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+            
+            let message = document.getElementById("msg-" + id);
+            message.style.display = "block";
+            setTimeout(() => {
+                message.style.opacity = "0";
+                setTimeout(() => {
+                    message.style.display = "none";
+                    message.style.opacity = "1";
+                }, 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

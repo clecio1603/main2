@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descrições com Opção de Mostrar/Ocultar</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        .valores { display: none; margin-left: 20px; }
+        .descricao-container { margin-bottom: 20px; }
+        .descricao-label { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/portal1">Início</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container mt-5">
+            <h1 class="text-center mb-4">Selecione as Descrições para Enviar</h1>
+            <form action="/{{local}}" method="post">
+                {% for desc, valores in descricoes.items() %}
+                    <div class="card mb-3 descricao-container">
+                        <div class="card-body">
+                            <label class="descricao-label">
+                                <input type="checkbox" name="descricao" value="{{ desc }}" onclick="toggleValores(this)">
+                                {{ desc }}
+                            </label>
+                            <button type="button" class="btn btn-info btn-sm float-right" onclick="toggleValoresList('{{ desc }}')">Mostrar/Ocultar</button>
+                            <div id="{{ desc }}" class="valores">
+                                <ul class="list-group mt-2">
+                                    {% for valor in valores %}
+                                        <li class="list-group-item">
+                                            <input type="checkbox" name="{{ desc }}_valores" value="{{ valor }}">
+                                            {{ valor }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-block">Enviar</button>
+            </form>
+        </div>
+    </div>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        function toggleValores(checkbox) {
+            const valoresDiv = document.getElementById(checkbox.value);
+            const checkboxes = valoresDiv.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        }
+
+        function toggleValoresList(desc) {
+            const valoresDiv = document.getElementById(desc);
+            valoresDiv.style.display = valoresDiv.style.display === "none" ? "block" : "none";
+        }
+    </script>
+</body>
+</html>

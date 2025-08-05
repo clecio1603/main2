@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Logs - Sistema de Rotinas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .link-underline {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .link-underline::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            transition: width 0.3s ease;
+        }
+
+        .link-underline:hover {
+            color: #3730a3;
+        }
+
+        .link-underline:hover::after {
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .export-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .export-btn:active {
+            transform: translateY(0);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            min-width: 120px;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4facfe;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logs-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .logs-table th {
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .logs-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .logs-table tbody tr:hover {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .logs-table td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+
+        .log-id {
+            font-weight: bold;
+            color: #4facfe;
+            font-size: 1.1rem;
+        }
+
+        .routine-id {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #8b4513;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .datetime {
+            color: #666;
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .observation {
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .observation.sucesso {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .observation.verificado {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .success-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .success-badge.success {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .success-badge.no-success {
+            background: linear-gradient(135deg, #e17055 0%, #fd79a8 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(225, 112, 85, 0.3);
+        }
+
+        .success-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .filter-bar {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn:hover {
+            background: #4facfe;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stat-item {
+                margin: 0 auto;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+
+            .logs-table th,
+            .logs-table td {
+                padding: 12px 8px;
+                font-size: 0.85rem;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: auto;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+      <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/acompanharcadastrosinssind/{{ paramvolta }}" class="link-underline">Voltar</a>
+            <a href="/acompanharcadastrosinss">Lista de processos</a>
+        </div>
+    <div class="main-content">
+        <div class="container">
+            <div class="header">
+                <h1>Dashboard de Logs</h1>
+                <p>Sistema de Monitoramento de Rotinas</p>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-number" id="total-logs">{{ logs|length }}</span>
+                    <span class="stat-label">Total de Logs</span>
+                </div>
+                <div class="export-section">
+                    <button class="export-btn" onclick="exportToCSV()">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10,9 9,9 8,9"></polyline>
+                        </svg>
+                        Exportar CSV
+                    </button>
+                    <button class="export-btn" onclick="exportToExcel()">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                        </svg>
+                        Exportar Excel
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterLogs('all')">Todos</button>
+                <button class="filter-btn" onclick="filterLogs('success')">Sucessos</button>
+                <button class="filter-btn" onclick="filterLogs('fail')">Falhas</button>
+                <div class="search-box">
+                    <svg class="search-icon icon" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <input type="text" class="search-input" placeholder="Buscar por observação..." onkeyup="searchLogs(this.value)">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>ID Log</th>
+                            <th>ID Rotina</th>
+                            <th>Data/Hora</th>
+                            <th>Observação</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-tbody">
+                        {% for log in logs %}
+                        <tr class="log-row fade-in" data-success="{{ log[4] }}" data-observation="{{ log[3]|lower }}">
+                            <td>
+                                <span class="log-id">#{{ log[0] }}</span>
+                            </td>
+                            <td>
+                                <span class="routine-id">{{ log[1] }}</span>
+                            </td>
+                            <td>
+                                <span class="datetime">{{ log[2] }}</span>
+                            </td>
+                            <td>
+                                <span class="observation {{ 'sucesso' if log[3]|lower == 'sucesso' else 'verificado' }}">
+                                    {{ log[3] }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if log[4] == 1 %}
+                                <span class="success-badge success">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <polyline points="20,6 9,17 4,12"></polyline>
+                                    </svg>
+                                    Benefício Encontrado
+                                </span>
+                                {% else %}
+                                <span class="success-badge no-success">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                                    </svg>
+                                    Sem Benefício
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <h3>Nenhum log encontrado</h3>
+                    <p>Tente ajustar os filtros ou termo de busca</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Função para obter dados dos logs visíveis
+        function getVisibleLogsData() {
+            const visibleRows = document.querySelectorAll('.log-row:not([style*="display: none"])');
+            const data = [];
+            
+            // Cabeçalhos
+            data.push(['ID Log', 'ID Rotina', 'Data/Hora', 'Observação', 'Status']);
+            
+            // Dados das linhas visíveis
+            visibleRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const logId = cells[0].querySelector('.log-id').textContent.replace('#', '');
+                const routineId = cells[1].querySelector('.routine-id').textContent;
+                const datetime = cells[2].querySelector('.datetime').textContent;
+                const observation = cells[3].querySelector('.observation').textContent;
+                const status = cells[4].querySelector('.success-badge').textContent.trim();
+                
+                data.push([logId, routineId, datetime, observation, status]);
+            });
+            
+            return data;
+        }
+        
+        // Função para exportar para CSV
+        function exportToCSV() {
+            const data = getVisibleLogsData();
+            let csvContent = '';
+            
+            data.forEach(row => {
+                const csvRow = row.map(field => {
+                    // Escapar aspas duplas e envolver campos com vírgulas em aspas
+                    const fieldStr = String(field).replace(/"/g, '""');
+                    return fieldStr.includes(',') || fieldStr.includes('\n') || fieldStr.includes('"') 
+                        ? `"${fieldStr}"` 
+                        : fieldStr;
+                }).join(',');
+                csvContent += csvRow + '\n';
+            });
+            
+            // Adicionar BOM para suporte a caracteres especiais
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+            
+            // Criar link de download
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `logs_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Mostrar feedback visual
+            showExportFeedback('CSV exportado com sucesso!');
+        }
+        
+        // Função para exportar para Excel
+        function exportToExcel() {
+            const data = getVisibleLogsData();
+            
+            // Criar workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            
+            // Configurar largura das colunas
+            const colWidths = [
+                { wch: 10 }, // ID Log
+                { wch: 12 }, // ID Rotina
+                { wch: 20 }, // Data/Hora
+                { wch: 15 }, // Observação
+                { wch: 20 }  // Status
+            ];
+            ws['!cols'] = colWidths;
+            
+            // Estilizar cabeçalho
+            const headerStyle = {
+                font: { bold: true, color: { rgb: "FFFFFF" } },
+                fill: { fgColor: { rgb: "4FACFE" } },
+                alignment: { horizontal: "center" }
+            };
+            
+            // Aplicar estilo ao cabeçalho
+            for (let col = 0; col < data[0].length; col++) {
+                const cellRef = XLSX.utils.encode_cell({ r: 0, c: col });
+                if (!ws[cellRef]) ws[cellRef] = {};
+                ws[cellRef].s = headerStyle;
+            }
+            
+            // Adicionar worksheet ao workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Logs');
+            
+            // Salvar arquivo
+            const fileName = `logs_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            // Mostrar feedback visual
+            showExportFeedback('Excel exportado com sucesso!');
+        }
+        
+        // Função para mostrar feedback de exportação
+        function showExportFeedback(message) {
+            // Criar elemento de feedback
+            const feedback = document.createElement('div');
+            feedback.textContent = message;
+            feedback.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                animation: slideInRight 0.3s ease-out;
+            `;
+            
+            document.body.appendChild(feedback);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                feedback.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => document.body.removeChild(feedback), 300);
+            }, 3000);
+        }
+        
+        // Função para filtrar logs
+        function filterLogs(type) {
+            const rows = document.querySelectorAll('.log-row');
+            const buttons = document.querySelectorAll('.filter-btn');
+            const emptyState = document.getElementById('empty-state');
+            
+            // Atualizar botões ativos
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                const success = row.getAttribute('data-success');
+                let show = false;
+                
+                switch(type) {
+                    case 'all':
+                        show = true;
+                        break;
+                    case 'success':
+                        show = success === '1';
+                        break;
+                    case 'fail':
+                        show = success === '0';
+                        break;
+                }
+                
+                if (show) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Mostrar/ocultar estado vazio
+            emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            
+            // Atualizar contador de logs visíveis
+            updateTotalCount();
+        }
+        
+        // Função para buscar logs
+        function searchLogs(searchTerm) {
+            const rows = document.querySelectorAll('.log-row');
+            const emptyState = document.getElementById('empty-state');
+            const term = searchTerm.toLowerCase();
+            
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                const observation = row.getAttribute('data-observation');
+                const show = observation.includes(term);
+                
+                if (show) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Mostrar/ocultar estado vazio
+            emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            
+            // Atualizar contador de logs visíveis
+            updateTotalCount();
+        }
+        
+        // Função para atualizar contador total
+        function updateTotalCount() {
+            const visibleRows = document.querySelectorAll('.log-row:not([style*="display: none"])');
+            document.getElementById('total-logs').textContent = visibleRows.length;
+        }
+        
+        // Animação de entrada para as linhas da tabela
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('.log-row');
+            rows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+        
+        // Efeito de hover suave para estatísticas
+        document.querySelectorAll('.stat-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.05)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+        
+        // Adicionar efeito de ripple nos botões
+        document.querySelectorAll('.filter-btn, .export-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}px;
+                    top: ${y}px;
+                    background: rgba(255, 255, 255, 0.5);
+                    border-radius: 50%;
+                    transform: scale(0);
+                    animation: ripple 0.6s ease-out;
+                    pointer-events: none;
+                `;
+                
+                this.style.position = 'relative';
+                this.style.overflow = 'hidden';
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+        
+        // CSS para animações
+        const style2 = document.createElement('style');
+        style2.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+            
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style2);
+    </script>
+
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+    </script>
+</body>
+</html>
+

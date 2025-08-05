@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botões com Imagens e Textos</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: relative;
+            background-color: #f8f9fa;
+        }
+
+        .main-container {
+            background-color: #ffffff; /* Cor de fundo do container principal */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1); /* Adiciona uma sombra para destacar */
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .titulo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #007bff; /* Cor da fonte azul */
+        }
+
+        .titulo::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #007bff; /* Linha azul abaixo do título */
+            margin-top: 10px;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .imagem-texto-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            opacity: 0; /* Inicialmente oculto */
+            transition: opacity 0.5s ease;
+        }
+
+        .imagem-descer {
+            width: 100px;
+            margin-right: 10px;
+        }
+
+        .texto-descer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .btn-group .btn {
+            min-width: 200px; /* Define um tamanho mínimo para os botões */
+        }
+
+        .btn-group:hover + .imagem-texto-container {
+            opacity: 1; /* Aparecer ao passar o mouse sobre o botão */
+        }
+        .btn-secondary {
+        background-color: #f15642; /* Nova cor de fundo */
+        }
+        .btn-secondary:hover {
+        background-color: #d04b3a; /* Nova cor de fundo */
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href='/portal1'> Voltar </a>
+            <a href="/logout" class="logout-btn">Sair</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container main-container">
+            <div class="titulo">Selecione a tarefa do momento:</div>
+            <div class="btn-container">
+                <div class="btn-group">
+                    <a href="/passivosprogressoesonline" class="btn btn-primary" id="botao1">Portal do Segurado</a>
+                </div>
+                <div class="imagem-texto-container" id="container1">
+                    <img src="{{ url_for('static', filename='imgdoc/portal.png') }}" alt="Imagem 1" class="imagem-descer" id="imagem1">
+                    <span class="texto-descer" id="texto1">Entre pelo portal do segurado! A obtenção da ficha se dá por login e senha</span>
+                </div>
+            </div>
+            <div class="btn-container">
+                <div class="btn-group">
+                    <a href="/passivosprogressoes" class="btn btn-secondary" id="botao2">PDF</a>
+                </div>
+                <div class="imagem-texto-container" id="container2">
+                    <img src="{{ url_for('static', filename='imgdoc/337946.png') }}" alt="Imagem 2" class="imagem-descer" id="imagem2">
+                    <span class="texto-descer" id="texto2">Insira uma ficha PDF!</span>
+                </div>
+            </div>
+        </div>  
+    </div>
+    <script src='{{ url_for("static", filename="sidebar/sidebar.js") }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        const botao1 = document.getElementById('botao1');
+        const botao2 = document.getElementById('botao2');
+        const container1 = document.getElementById('container1');
+        const container2 = document.getElementById('container2');
+
+        botao1.addEventListener('mouseenter', () => {
+            container1.style.opacity = '1';
+            container2.style.opacity = '0';
+        });
+
+        botao2.addEventListener('mouseenter', () => {
+            container2.style.opacity = '1';
+            container1.style.opacity = '0';
+        });
+
+        const mainContainer = document.querySelector('.main-container');
+        mainContainer.addEventListener('mouseleave', () => {
+            container1.style.opacity = '0';
+            container2.style.opacity = '0';
+        });
+    </script>
+</body>
+</html>

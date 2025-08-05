@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            transition: margin-left 0.3s ease;
+        }
+        .main-content {
+            display: flex;
+            flex-grow: 1;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+            position: relative;
+        }
+        .drop-zone {
+            width: 400px;
+            height: 400px;
+            border: 2px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #ccc;
+            font-size: 20px;
+            background-color: white;
+            margin-right: 20px;
+        }
+        .pdf-viewer {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            width: 700px;
+            height: 900px;
+            border: 6px solid #ccc;
+            cursor: ew-resize;
+            transition: width 0.3s ease, right 0.3s ease;
+        }
+        .form-container {
+            position: absolute;
+            top: 450px;
+            left: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            font-weight: bold;
+            display: block;
+        }
+        .form-group input[type="text"],
+        .form-group button {
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .form-group button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .form-group button:hover {
+            background-color: #0056b3;
+        }
+        .alert {
+            margin-top: 20px;
+            display: none; /* Inicialmente escondido */
+        }
+
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/portal1">Menu</a>
+            <a href='/inserirmodo'> Voltar </a>
+        </div>
+    </div>
+    <div class="main-content" id="main-content">
+        <div class="drop-zone" id="drop-zone">
+            Arraste e solte arquivos aqui
+        </div>
+        <embed id="pdf-viewer" src="" type="application/pdf" class="pdf-viewer">
+
+        <form method="post" enctype="multipart/form-data" action="/inserirpdfficha">
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="pesquisa">Dados:</label>
+                    <select class="form-control" id="pesquisa" name="pesquisa">
+                        <option value="Vencimento">Vencimento</option>
+                        <option value="Total de Vencimentos">Total de Vencimentos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="page">De que página a que página?</label>
+                    <input type="text" class="form-control" id="page" name="page" placeholder="Exemplo: 1-2">
+                </div>
+                <div class="form-group">
+                    <button type="button" id="enviar-dados">Enviar Dados e PDF</button>
+                    <img id="meuGif" src="{{ url_for('static', filename='imgdoc/ZKZg.gif') }}" alt="Meu GIF" class="mt-3">
+                </div>
+                <div class="alert alert-info" id="loading-message">
+                    Aguarde a análise dos dados!
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.9.359/pdf.min.js"></script>
+    <script>
+        const pageInput = document.getElementById('page');
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        const dropZone = document.getElementById('drop-zone');
+        const pdfViewer = document.getElementById('pdf-viewer');
+        const loadingMessage = document.getElementById('loading-message');
+        let isResizing = false;
+        let startX, startWidth, startRight;
+        const gif = document.getElementById('meuGif');
+
+        dropZone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            dropZone.style.borderColor = '#000';
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = '#ccc';
+        });
+
+        dropZone.addEventListener('drop', (event) => {
+            event.preventDefault();
+            dropZone.style.borderColor = '#ccc';
+
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                const fileURL = URL.createObjectURL(file);
+                pdfViewer.src = fileURL;
+
+                // Carregar e obter número de páginas usando pdf.js
+                const loadingTask = pdfjsLib.getDocument(fileURL);
+                loadingTask.promise.then(pdf => {
+                    pageInput.value = `1-${pdf.numPages}`;
+                }).catch(error => {
+                    console.error('Erro ao carregar o PDF:', error);
+                });
+            }
+        });
+
+        pdfViewer.addEventListener('mousedown', (event) => {
+            const pdfRect = pdfViewer.getBoundingClientRect();
+            if (event.clientX >= pdfRect.left && event.clientX <= pdfRect.left + 10) {
+                isResizing = true;
+                startX = event.clientX;
+                startWidth = pdfViewer.offsetWidth;
+                startRight = pdfRect.right;
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            }
+        });
+
+        function onMouseMove(event) {
+            if (isResizing) {
+                let moveX = startX - event.clientX;
+                let newWidth = startWidth + moveX;
+
+                if (newWidth >= 100) {
+                    pdfViewer.style.width = newWidth + 'px';
+                    pdfViewer.style.right = (window.innerWidth - startRight) + 'px';
+                }
+            }
+        }
+
+        function onMouseUp() {
+            isResizing = false;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+        const enviarDadosBtn = document.getElementById('enviar-dados');
+        enviarDadosBtn.addEventListener('click', () => {
+            loadingMessage.style.display = 'block';  // Mostrar mensagem
+            const pesquisa = document.getElementById('pesquisa').value;
+            const page = document.getElementById('page').value;
+            enviarDados(pesquisa, page);
+        });
+
+        function enviarDados(pesquisa, page) {
+            gif.style.display = 'block';
+            const pdfSrc = pdfViewer.src;
+            if (!pdfSrc) {
+                console.error('Nenhum PDF carregado.');
+                return;
+            }
+
+            fetch(pdfSrc)
+                .then(response => response.blob())
+                .then(blob => {
+                    const formData = new FormData();
+                    formData.append('pesquisa', pesquisa);
+                    formData.append('page', page);
+                    formData.append('pdfFile', blob, 'arquivo.pdf');
+
+                    fetch('/inserirpdfficha', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            window.location.href = "{{ url_for('inserirpdfficha2') }}";
+                        } else {
+                            console.error('Erro ao enviar dados e PDF:', response.statusText);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erro ao enviar dados e PDF:', error);
+                    });
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar o PDF:', error);
+                });
+        }
+    </script>
+</body>
+</html>

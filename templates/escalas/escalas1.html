@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar escalas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        .aviso {
+        position: fixed;
+        top: 0%;
+        left: 40%;
+        background-color: #343a40;
+        color: white;
+        padding: 16px 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 16px;
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+        z-index: 9999;
+        }
+
+        .aviso.mostrar {
+        opacity: 1;
+        transform: translateY(0);
+        }
+
+        .aviso .fechar {
+        position: absolute;
+        top: 6px;
+        right: 12px;
+        font-size: 18px;
+        color: #ffffffcc;
+        cursor: pointer;
+        transition: color 0.3s ease;
+        }
+
+        .aviso .fechar:hover {
+        color: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-size: cover;
+        }
+
+        .card {
+            margin-top: 50px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .form-label {
+            font-weight: bold;
+        }
+
+        .btn-custom {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-custom:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/analisarescalasonline">Procurar nomes</a>
+        </div>
+        
+    </div>
+    <div class="main-content">
+        <div id="meuAviso" class="aviso">
+            Para pegar todas as escalas, não insira as datas.
+            <span class="fechar" onclick="fecharAviso()">&times;</span>
+        </div>
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6 col-md-8 col-sm-10">
+                    <div class="card shadow-lg">
+                        <div class="card-body">
+                            <h3 class="text-center mb-4"><i class="bi bi-pencil-fill"></i> Formulário de Escalas</h3>
+                            <form method="POST">
+                                <div class="mb-3">
+                                    <label for="nome" class="form-label">Nome <i class="bi bi-person-fill"></i></label>
+                                    <input type="text" id="nome" name="nome" class="form-control" placeholder="Digite seu nome" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="data" class="form-label">Data (MÊS/ANO) - OPCIONAL <i class="bi bi-calendar-fill"></i></label>
+                                    <input type="text" id="data" name="data" class="form-control" placeholder="Ex: JANEIRO/2024" pattern="[A-Za-z]+\/[0-9]{4}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="datafim" class="form-label">Data Final (MÊS/ANO) - OPCIONAL <i class="bi bi-calendar-fill"></i></label>
+                                    <input type="text" id="datafim" name="datafim" class="form-control" placeholder="Ex: JULHO/2024" pattern="[A-Za-z]+\/[0-9]{4}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="local" class="form-label">Local - OPCIONAL <i class="bi bi-geo-alt-fill"></i></label>
+                                    <input type="text" id="local" name="local" class="form-control" placeholder="Digite o local">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="local" class="form-label">Nome do arquivo <i class="bi bi-file-earmark-zip-fill"></i></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-file-earmark-zip-fill"></i></span>
+                                        <input type="text" id="arquivo" name="arquivo" class="form-control" placeholder="Digite o nome do arquivo" required>
+                                    </div>
+                                <label>
+                                    Buscar por semelhantes
+                                    <input type="checkbox" name="semelhantes" id="semelhantes" value="on">
+                                </label>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-custom btn-lg">Solicitar <i class="bi bi-send-fill"></i></button>
+                                </div>
+                                {% if arquivo_zip %}
+                                <div class="d-grid mt-3">
+                                    <a href="{{ url_for('second.baixarescalasonline', arquivo_zip=arquivo_zip) }}" class="btn btn-success btn-lg">
+                                        Baixar Escalas <i class="bi bi-download"></i>
+                                    </a>
+                                </div>
+                                {% endif %}
+                                <div class="d-flex align-items-center mt-4">
+                                    <div class="alert alert-info mb-0" role="alert" style="font-size: 0.9rem; font-weight: 500; margin-right: 10px;">
+                                        Certifique-se de que os campos estão preenchidos corretamente, quaisquer dúvidas, contacte o administrador.
+                                    </div>
+                                    <img src="{{ url_for('static', filename='imgdoc/attention_3-512.webp') }}" alt="Imagem de Alerta" class="img-fluid" style="max-width: 50px; height: auto;">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function mostrarAviso() {
+            const aviso = document.getElementById('meuAviso');
+            aviso.classList.add('mostrar');
+
+            setTimeout(() => {
+            aviso.classList.remove('mostrar');
+            }, 4000); // some depois de 4 segundos
+        }
+
+        function fecharAviso() {
+            const aviso = document.getElementById('meuAviso');
+            aviso.classList.remove('mostrar');
+        }
+
+        // Exibe automaticamente ao carregar
+        window.onload = mostrarAviso;
+    </script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        
+    </script>
+</body>
+</html>

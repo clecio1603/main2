@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Upload Form</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+
+    <style>
+        body {
+            background-color: #f0f8ff;
+            font-family: 'Arial', sans-serif;
+        }
+        .container {
+            margin-top: 50px;
+            max-width: 700px;
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        .form-control {
+            margin-bottom: 20px;
+        }
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .custom-header {
+            text-align: center;
+            padding-bottom: 20px;
+        }
+        .header-img {
+            width: 150px;
+        }
+        .bg-image {
+            background-image: url('https://www.example.com/background-image.jpg'); /* Troque pelo caminho da imagem */
+            background-size: cover;
+            height: 250px;
+            border-radius: 15px 15px 0 0;
+        }
+        .form-section {
+            padding-top: 20px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo img {
+            width: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/portal1">Início</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container">
+            <div class="bg-image"></div>
+            <div class="form-section">
+                <div class="logo">
+                    <img src="{{ url_for('static', filename='imgdoc/272369.png') }}" alt="Logo"> <!-- Substitua pela URL de sua logo -->
+                </div>
+                <form id="pdfForm" method="POST" action="/calculojbs{{num}}" enctype="multipart/form-data">
+                    <!-- PDF Upload -->
+                    <div class="form-group">
+                        <label for="pdfInput">Selecione o PDF:</label>
+                        <input type="file" class="form-control" id="pdfInput" name="pdf_file" accept="application/pdf" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="checkbox" id="main_checkbox" name="example_checkbox" value="yes" onchange="toggleMethods()">
+                        <label for="main_checkbox">Análise de contra-cheque analítico?</label>
+                    </div>
+
+                    <div id="methods" class="mt-3" style="display: none;">
+                        <div class="form-check">
+                            <input type="checkbox" id="method1" name="methods[]" value="metodo1" class="form-check-input">
+                            <label for="method1" class="form-check-label">Correção Mês a Mês</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" id="method2" name="methods[]" value="metodo2" class="form-check-input">
+                            <label for="method2" class="form-check-label">Correção Unificada</label>
+                        </div>
+                    </div>
+
+                    {% if num == '2' %}
+                        <input type="checkbox" id="checkboxdg" name="checkboxdg" value="on">
+                        <label for="checkboxdg">Deseja utilizar da versão legado? (Modo de cálculo desatualizado)</label>
+                    {% endif %}
+                    <br>
+                    {% if num == '2' %}
+                        <input type="checkbox" id="checkboxdg2" name="checkboxdg2" value="on">
+                        <label for="checkboxdg2">Deseja pegar apenas os quitados em folha? - Layssa</label>
+                    {% endif %}
+                    
+                    <!-- Date Input -->
+                    <div class="form-group">
+                        <label for="dateInput">Insira a data! (MM/YYYY):</label>
+                        <input type="text" class="form-control" id="dateInput" name="date" maxlength="7" placeholder="MM/YYYY" required>
+                    </div>
+
+                    <!-- Start Page -->
+                    <div class="form-group">
+                        <label for="startPage">Página inicial:</label>
+                        <input type="number" class="form-control" id="startPage" name="start_page">
+                    </div>
+
+                    <!-- End Page -->
+                    <div class="form-group">
+                        <label for="endPage">Página Final:</label>
+                        <input type="number" class="form-control" id="endPage" name="end_page">
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2 mt-3">
+                        <button type="submit" class="btn submit-btn">Enviar</button>
+                    
+                        {% if mostrar_botoes %}
+                            <a href="{{ url_for('second.downloadcalculojbs') }}" class="btn btn-info">Baixar o PDF</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        function toggleMethods() {
+            const checkbox = document.getElementById("main_checkbox");
+            const methodsDiv = document.getElementById("methods");
+            methodsDiv.style.display = checkbox.checked ? "block" : "none";
+        };
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        document.getElementById("dateInput").addEventListener("input", function (event) {
+            let input = event.target.value.replace(/\D/g, '');
+            if (input.length >= 2) {
+                input = input.slice(0, 2) + '/' + input.slice(2, 6);
+            }
+            event.target.value = input;
+        });
+
+        document.getElementById("pdfInput").addEventListener("change", function () {
+            const file = this.files[0];
+            if (file) {
+                const fileReader = new FileReader();
+                fileReader.onload = function () {
+                    const typedarray = new Uint8Array(this.result);
+                    pdfjsLib.getDocument(typedarray).promise.then(function (pdf) {
+                        document.getElementById("startPage").value = 1;
+                        document.getElementById("endPage").value = pdf.numPages;
+                    });
+                };
+                fileReader.readAsArrayBuffer(file);
+            }
+        });
+
+        const methodCheckboxes = document.querySelectorAll('#methods .form-check-input');
+        methodCheckboxes.forEach((checkbox) => {
+            checkbox.addEventListener('change', function () {
+                if (this.checked) {
+                    methodCheckboxes.forEach((otherCheckbox) => {
+                        if (otherCheckbox !== this) {
+                            otherCheckbox.checked = false; // Desmarca os outros checkboxes
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+
+    <!-- PDF.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+</body>
+</html>

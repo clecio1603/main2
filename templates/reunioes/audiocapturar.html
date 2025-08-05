@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Recorder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px;
+            background-color: #121212;
+            color: #FFFFFF;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            color: #3B82F6; /* Texto azul */
+            cursor: pointer;
+        }
+
+        #extraprompt {
+            display: none;
+        }
+
+        #labelprompt {
+            display: none;
+        }
+        h1 {
+            color: #3B82F6; /* Azul mais claro */
+        }
+        
+        canvas {
+            border: 1px solid #3B82F6; /* Azul mais claro */
+            margin-top: 10px;
+            background-color: #1F1F1F;
+        }
+        
+        .controls {
+            margin: 10px 0;
+        }
+        
+        button {
+            background-color: #1F1F1F;
+            color: #3B82F6; /* Azul mais claro */
+            border: 1px solid #3B82F6; /* Azul mais claro */
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #3B82F6; /* Azul mais claro */
+            color: #121212;
+        }
+        
+        button:disabled {
+            background-color: #3A3A3A;
+            color: #666666;
+            border: 1px solid #3A3A3A;
+            cursor: not-allowed;
+        }
+        
+        select {
+            background-color: #1F1F1F;
+            color: #FFFFFF;
+            border: 1px solid #3B82F6; /* Azul mais claro */
+            border-radius: 5px;
+            padding: 5px;
+            margin: 10px;
+            font-size: 16px;
+        }
+        
+        #transcription {
+            margin-top: 20px;
+            width: 80%;
+            border: 1px solid #3B82F6; /* Azul mais claro */
+            padding: 10px;
+            background-color: #1F1F1F;
+            min-height: 50px;
+            overflow-y: auto;
+            color: #E0E0E0;
+            font-family: "Courier New", Courier, monospace;
+            max-height: 100px;
+        }
+        
+        label {
+            color: #E0E0E0;
+            font-size: 16px;
+        }
+        
+        #timer {
+            font-size: 24px;
+            color: #3B82F6; /* Azul mais claro */
+            margin-top: 20px;
+        }
+        
+        .name-field {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            width: 80%;
+        }
+        
+        .name-field label {
+            color: #3B82F6; /* Azul mais claro */
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .name-field input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #3B82F6; /* Azul mais claro */
+            border-radius: 5px;
+            background-color: #1F1F1F;
+            color: #FFFFFF;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .name-field input:focus {
+            outline: none;
+            border-color: #E0E0E0;
+            box-shadow: 0 0 5px #3B82F6; /* Azul mais claro */
+        }
+        img {
+            width: 10%;   /* Define a largura como 50% do tamanho original */
+            height: auto; /* Mantém a proporção da imagem */
+        }
+    </style>
+</head>
+<body>
+    <h1>Gravador de reuniões Dias & Lima</h1>
+
+    <img src="{{ url_for('static', filename='imgdoc/image-removebg-preview.png') }}" alt="imagem">
+
+    <label for="audioDevices">Escolha o dispositivo:</label>
+    <select id="audioDevices"></select>
+
+    <div class="name-field">
+        <label for="name">Título:</label>
+        <input type="text" id="name" name="name" placeholder="Digite o título" required>
+        
+        <label>
+            <input type="checkbox" id="toggleCheckbox">
+                Deseja um comando extra?
+        </label>
+
+        <div>
+            <label for="upload-audio">Ou faça upload de um arquivo WEBM:</label>
+            <input type="file" id="audioUpload" accept="audio/webm">
+            <button id="upload-button" disabled>Enviar Áudio</button>
+        </div>
+
+        <label for="prompt" id = "labelprompt">Prompt de comando extra:</label>
+        <input type="text" id="extraprompt" name="extraprompt" placeholder="Insira os prompt extras de comando">
+
+        <label for="categoria">Escolha uma categoria:</label>
+        <select id="categoria" name="categoria">
+            <option value="servidor_publico">Servidor Público</option>
+            <option value="previdenciario">Previdenciário</option>
+            <option value="liderança">Liderança</option>
+            <option value="controladoria">Controladoria</option>
+            <option value="Financeiro">Financeiro</option>
+            <option value="rh">Recursos Humanos</option>
+            <option value="indefinido">Indefinido</option>
+        </select>
+    </div>
+    
+
+    <div class="controls">
+        <button id="start">Começar Gravação</button>
+        <button id="stop" disabled>Parar Gravação</button>
+        <button id="pause" disabled>Pausar/Continuar</button>
+        <button id="send" disabled>Enviar áudio</button>
+        <button id="other" onclick="window.location.href='/verreunioes'">Ver outras reuniões</button>
+
+    </div>
+
+    <canvas id="audioVisualizer" width="600" height="100"></canvas>
+
+    <div id="timer">00:00</div>
+
+    <div id="transcription">Transcrição aparecerá aqui</div>
+
+    <script>
+        const startButton = document.getElementById('start');
+        const stopButton = document.getElementById('stop');
+        const pauseButton = document.getElementById('pause');
+        const sendButton = document.getElementById('send');
+        const audioDevices = document.getElementById('audioDevices');
+        const canvas = document.getElementById('audioVisualizer');
+        const ctx = canvas.getContext('2d');
+        const transcriptionDiv = document.getElementById('transcription');
+        const timerDiv = document.getElementById('timer');
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioStream;
+        let audioContext;
+        let analyser;
+        let dataArray;
+        let isPaused = false;
+        let recognition;
+        let timerInterval;
+        let timerSeconds = 0;
+
+        // Habilitar o botão de upload ao selecionar um arquivo
+        document.addEventListener('DOMContentLoaded', function () {
+            const fileInput = document.getElementById('audioUpload');
+            const uploadButton = document.getElementById('upload-button');
+        
+            fileInput.addEventListener('change', function () {
+                // Se um arquivo foi selecionado, habilita o botão
+                if (fileInput.files.length > 0) {
+                    uploadButton.disabled = false;
+                } else {
+                    uploadButton.disabled = true; // Desabilita o botão se não houver arquivo
+                }
+            });
+        
+            uploadButton.addEventListener('click', async () => {
+                const file = fileInput.files[0];
+                if (file) {
+                    const formData = new FormData();
+                    formData.append('audio', file);
+        
+                    // Obtém os valores dos campos de nome, categoria e prompt extra
+                    const name = document.getElementById('name').value;
+                    const categoria = document.getElementById('categoria').value;
+                    const extraprompt = document.getElementById('extraprompt').value;
+        
+                    formData.append('categoria', categoria);
+                    formData.append('name', name);
+                    formData.append('extraprompt', extraprompt);
+        
+                    try {
+                        const response = await fetch('/upload_audio', {
+                            method: 'POST',
+                            body: formData
+                        });
+        
+                        const data = await response.json();
+        
+                        if (data.status === 'success') {
+                            alert(data.message);
+                        } else {
+                            alert(data.message);
+                        }
+                    } catch (error) {
+                        alert('Erro ao enviar o áudio.');
+                        console.error('Erro:', error);
+                    }
+                } else {
+                    alert('Por favor, selecione um arquivo de áudio.');
+                }
+            });
+        });        
+        
+        async function populateAudioDevices() {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const audioInputs = devices.filter(device => device.kind === 'audioinput');
+
+                audioInputs.forEach(device => {
+                    const option = document.createElement('option');
+                    option.value = device.deviceId;
+                    option.textContent = device.label || `Microphone ${audioDevices.length + 1}`;
+                    audioDevices.appendChild(option);
+                });
+
+                if (audioInputs.length === 0) {
+                    alert('Nenhum dispositivo de áudio foi encontrado.');
+                }
+            } catch (error) {
+                console.error('Erro ao listar dispositivos de áudio:', error);
+                alert('Erro ao acessar os dispositivos de áudio.');
+            }
+        }
+
+        async function startRecording() {
+            const selectedDeviceId = audioDevices.value;
+            audioStream = await navigator.mediaDevices.getUserMedia({
+                audio: { deviceId: selectedDeviceId ? { exact: selectedDeviceId } : undefined },
+            });
+
+            audioContext = new AudioContext();
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            const source = audioContext.createMediaStreamSource(audioStream);
+            source.connect(analyser);
+
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            drawVisualizer();
+
+            mediaRecorder = new MediaRecorder(audioStream);
+            mediaRecorder.ondataavailable = event => {
+                audioChunks.push(event.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                sendButton.disabled = false;
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = new Audio(audioUrl);
+                audio.controls = true;
+                document.body.appendChild(audio); // Exibe o player de áudio
+    
+                // Gerar link de download
+                const downloadButton = document.createElement('button');
+                downloadButton.textContent = "Baixar Áudio";
+                downloadButton.onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = audioUrl;
+                    a.download = 'audio.webm'; // Nome do arquivo
+                    a.click();
+                };
+                document.body.appendChild(downloadButton);
+            };
+
+            mediaRecorder.start();
+            startSpeechRecognition();
+            startButton.disabled = true;
+            stopButton.disabled = false;
+            pauseButton.disabled = false;
+
+            // Start the timer
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function stopRecording() {
+            mediaRecorder.stop();
+            audioStream.getTracks().forEach(track => track.stop());
+            stopSpeechRecognition();
+            clearInterval(timerInterval); // Stop the timer
+            startButton.disabled = false;
+            stopButton.disabled = true;
+            pauseButton.disabled = true;
+        }
+
+        function pauseOrResumeRecording() {
+            if (isPaused) {
+                mediaRecorder.resume();
+                pauseButton.textContent = 'Pausar';
+            } else {
+                mediaRecorder.pause();
+                pauseButton.textContent = 'Continuar';
+            }
+            isPaused = !isPaused;
+        }
+        async function sendAudio() {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.webm');
+        
+            const name = document.getElementById('name').value; // Obtém o valor do campo nome
+            const categoria = document.getElementById('categoria').value; // Obtém o valor do campo nome
+            const extraprompt = document.getElementById('extraprompt').value; // Obtém o valor do campo nome
+
+            formData.append('categoria', categoria);
+            formData.append('name', name);
+            formData.append('extraprompt', extraprompt);
+        
+            try {
+                const response = await fetch('/upload_audio', {
+                    method: 'POST',
+                    body: formData,
+                });
+        
+                const data = await response.json();
+        
+                if (data.status === 'success') {
+                    alert(data.message);
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Erro ao enviar o áudio.');
+                console.error('Erro:', error);
+            }
+        
+            sendButton.disabled = true;
+        }
+        
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+
+            if (analyser) {
+                analyser.getByteFrequencyData(dataArray);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgb(18, 18, 18)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const barWidth = (canvas.width / dataArray.length) * 2.5;
+                let barHeight;
+                let x = 0;
+
+                for (let i = 0; i < dataArray.length; i++) {
+                    barHeight = dataArray[i];
+
+                    ctx.fillStyle = `rgb(${barHeight + 100}, 86, 252)`;
+                    ctx.fillRect(x, canvas.height - barHeight / 2, barWidth, barHeight / 2);
+
+                    x += barWidth + 1;
+                }
+            }
+        }
+
+        function startSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window)) {
+                transcriptionDiv.textContent = 'Speech recognition not supported in this browser.';
+                return;
+            }
+
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'pt-BR';
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+
+                transcriptionDiv.textContent = transcript;
+
+                if (transcriptionDiv.textContent.length > 500) {
+                    transcriptionDiv.textContent = transcriptionDiv.textContent.slice(-500);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Erro no reconhecimento de fala:', event.error);
+            };
+
+            recognition.start();
+        }
+
+        function stopSpeechRecognition() {
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        function updateTimer() {
+            timerSeconds++;
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            timerDiv.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        startButton.addEventListener('click', startRecording);
+        stopButton.addEventListener('click', stopRecording);
+        pauseButton.addEventListener('click', pauseOrResumeRecording);
+        sendButton.addEventListener('click', sendAudio);
+
+        populateAudioDevices();
+
+        const checkbox = document.getElementById('toggleCheckbox');
+        const extraprompt = document.getElementById('extraprompt');
+        const labelprompt = document.getElementById('labelprompt');
+        // Adiciona o evento de mudança
+        checkbox.addEventListener('change', function () {
+            if (this.checked) {
+                // Mostra o elemento se a checkbox estiver marcada
+                extraprompt.style.display = 'block';
+                labelprompt.style.display = 'block';
+            } else {
+                // Oculta o elemento se a checkbox estiver desmarcada
+                extraprompt.style.display = 'none';
+                labelprompt.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

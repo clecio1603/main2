@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INSS - Cadastro</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary-color: #10b981;
+      --secondary-hover: #059669;
+      --background-color: #f8fafc;
+      --surface-color: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 40px);
+    }
+
+    .formulario-container {
+      background: var(--surface-color);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .formulario-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .form-title {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 0.5rem 0;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .form-subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      transition: var(--transition);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      background: var(--surface-color);
+      color: var(--text-primary);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+    }
+
+    .form-input:hover {
+      border-color: var(--border-hover);
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-input-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1.5rem;
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: var(--transition);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .file-input-display:hover {
+      border-color: var(--primary-color);
+      background: #f1f5f9;
+      color: var(--primary-color);
+    }
+
+    .file-input-display i {
+      font-size: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.875rem 1.5rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      outline: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary-color), var(--secondary-hover));
+      color: white;
+      font-size: 0.875rem;
+      padding: 0.625rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .labels {
+      display: none;
+    }
+
+    .btn-estilizado {
+      display: none;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .form-animation {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-animation.ativo {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pdf-viewer {
+      display: none;
+      border: 1px solid var(--border-color);
+      /* position: fixed;  removido */
+      /* top: 0; removed */
+      /* right: 0; removed */
+      width: 36vw;
+      height: 100vh;
+      background: var(--surface-color);
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+      /* adicionar para não "esticar" na vertical do flex */
+      flex-shrink: 0;
+    }
+
+    .success-message {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+
+    .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ffffff40;
+      border-top: 2px solid #ffffff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .form-step {
+      opacity: 0;
+      transform: translateX(20px);
+      transition: all 0.3s ease;
+    }
+
+    .form-step.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .formulario-container {
+        padding: 1.5rem;
+        margin: 0;
+      }
+
+      .form-title {
+        font-size: 1.5rem;
+      }
+
+      .pdf-viewer {
+        width: 100vw;
+        border-radius: 0;
+      }
+    }
+
+    #textoPDF {
+      white-space: pre-wrap;
+      border: 1px solid var(--border-color);
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-color);
+      display: none;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--border-color);
+      border-radius: 2px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-toggle">
+    <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+  </div>
+  
+  <div class="sidebar-container">
+    <div class="sidebar" id="sidebar">
+      <h3>Menu</h3>
+      <a href="/home">Home</a>
+      <a href="/acompanharcadastrosinss">Painel de verificação</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="formulario-container">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="form-header">
+        <h1 class="form-title">
+          <i class="fas fa-file-alt"></i>
+          Cadastro INSS
+        </h1>
+        <p class="form-subtitle">Faça o upload do PDF ou preencha os dados manualmente</p>
+      </div>
+
+      <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i>
+        PDF processado com sucesso!
+      </div>
+
+      <form id="forming" method="post" action="/cadastroinssver" enctype="multipart/form-data" class="form-animation">
+        <!-- Campos ocultos -->
+        <input id='protocoloreq' name='protocoloreq' type="hidden" value="" class="hidden-input">
+        <input id='nome' name='nome' type="hidden" value="" class="hidden-input">
+        <input id='cpf' name='cpf' type="hidden" value="" class="hidden-input">
+        <input id='nascimento' name='nascimento' type="hidden" value="" class="hidden-input">
+        <input id='senha' name='senha' type="hidden" value="" class="hidden-input">
+        <input id='beneficio' name='beneficio' type="hidden" value="" class="hidden-input">
+
+        <!-- Labels ocultas inicialmente -->
+        <div class="form-group labels form-step">
+          <label class="form-label" for="protocoloreq">
+            <i class="fas fa-hashtag"></i>
+            Protocolo de requerimento
+          </label>
+          <input class="form-input" id='protocoloreq_visible' type="text" placeholder="Digite o protocolo">
+        </div>
+
+        <div class="form-group labels form-step">
+          <label class="form-label" for="nome">
+            <i class="fas fa-user"></i>
+            Nome do cliente
+          </label>
+          <input class="form-input" id='nome_visible' type="text" placeholder="Digite o nome completo">
+        </div>
+
+        <div class="form-group labels form-step">
+          <label class="form-label" for="cpf">
+            <i class="fas fa-id-card"></i>
+            CPF do cliente
+          </label>
+          <input class="form-input" id='cpf_visible' type="text" placeholder="000.000.000-00">
+        </div>
+
+        <div class="form-group labels form-step">
+          <label class="form-label" for="nascimento">
+            <i class="fas fa-calendar"></i>
+            Data de nascimento
+          </label>
+          <input class="form-input" id='nascimento_visible' type="text" placeholder="DD/MM/AAAA">
+        </div>
+
+        <div class="form-group labels form-step">
+          <label class="form-label" for="senha">
+            <i class="fas fa-lock"></i>
+            Senha do cliente
+          </label>
+          <input class="form-input" id='senha_visible' type="text" placeholder="Senha gerada automaticamente">
+        </div>
+
+        <div class="form-group labels form-step">
+          <label class="form-label" for="beneficio">
+            <i class="fas fa-clipboard-list"></i>
+            Tipo de benefício
+          </label>
+          <input class="form-input" id='beneficio_visible' type="text" placeholder="Digite o tipo de benefício">
+        </div>
+
+        <!-- Upload de arquivo -->
+        <div class="form-group">
+          <label class="form-label" id="labelsup" for="inputPDF">
+            <i class="fas fa-cloud-upload-alt"></i>
+            Documento PDF
+          </label>
+          <div class="file-input-wrapper">
+            <input type="file" name="inputPDF" id="inputPDF" accept="application/pdf" class="file-input">
+            <div class="file-input-display">
+              <i class="fas fa-file-pdf"></i>
+              <span>Clique para selecionar o PDF ou arraste aqui</span>
+            </div>
+          </div>
+        </div>
+
+        <button id='botaosub' type="submit" class="btn btn-primary btn-estilizado">
+          <span class="loading-spinner" id="loadingSpinner"></span>
+          <i class="fas fa-paper-plane"></i>
+          Cadastrar
+        </button>
+      </form>
+
+      <button id='sempdf' type="button" class="btn btn-secondary">
+        <i class="fas fa-edit"></i>
+        Preencher manualmente
+      </button>
+    </div>
+
+    <div id="textoPDF">>O texto do PDF aparecerá aqui...</div>
+    <iframe id="visorPDF" src="" class="pdf-viewer"></iframe>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+  <script>
+    const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+    const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+  </script>
+
+  <script>
+    // Configura o worker do PDF.js
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // Variáveis que buscaremos
+    let protocoloreq = '';
+    let nome = '';
+    let cpf = '';
+    let nascimento = '';
+    let senha = '';
+    let beneficio = '';
+    let leitorpdf = true;
+
+    // Animação inicial do formulário
+    setTimeout(() => {
+      document.getElementById('forming').classList.add('ativo');
+    }, 100);
+
+    // Função para atualizar a barra de progresso
+    function updateProgress(percentage) {
+      document.getElementById('progressFill').style.width = percentage + '%';
+    }
+
+    // Função para mostrar campos manualmente
+    document.getElementById("sempdf").addEventListener("click", nopdf);
+
+    function nopdf() {
+      const botao = document.getElementById('sempdf');
+      botao.style.display = "none";
+      
+      updateProgress(25);
+
+      document.getElementById('labelsup').innerHTML = '<i class="fas fa-file-pdf"></i> Insira PDF pertinente';
+
+      // Atualizar campos ocultos com valores dos campos visíveis
+      const campos = ['protocoloreq', 'nome', 'cpf', 'nascimento', 'senha', 'beneficio'];
+      campos.forEach(campo => {
+        const hiddenInput = document.getElementById(campo);
+        const visibleInput = document.getElementById(campo + '_visible');
+        if (visibleInput) {
+          hiddenInput.value = visibleInput.value;
+          visibleInput.addEventListener('input', () => {
+            hiddenInput.value = visibleInput.value;
+          });
+        }
+        hiddenInput.type = "text";
+      });
+      
+      const botaosub = document.getElementById('botaosub');
+      botaosub.style.display = "flex";
+
+      // Mostrar labels com animação
+      const labels = document.querySelectorAll('.labels');
+      labels.forEach((label, index) => {
+        label.style.display = 'block';
+        setTimeout(() => {
+          label.classList.add('active');
+        }, index * 100);
+      });
+
+      updateProgress(100);
+    }
+    
+    document.getElementById('inputPDF').addEventListener('change', async function(event) {
+      if (leitorpdf === true) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        updateProgress(10);
+        
+        // Atualizar display do arquivo
+        const fileDisplay = document.querySelector('.file-input-display span');
+        fileDisplay.textContent = file.name;
+        
+        const fileURL = URL.createObjectURL(file);
+        const iframe = document.querySelector('.pdf-viewer');
+        iframe.style.display = 'block';
+        document.getElementById('visorPDF').src = fileURL;
+        
+        updateProgress(30);
+        
+        const fileReader = new FileReader();
+        fileReader.onload = async function() {
+          const typedArray = new Uint8Array(this.result);
+          const pdf = await pdfjsLib.getDocument(typedArray).promise;
+
+          updateProgress(50);
+
+          let textoCompleto = '';
+          
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+            const textoPagina = content.items.map(item => item.str).join('\n');
+            textoCompleto += `página:${pageNum}:\n${textoPagina}\n`;
+          }
+
+          updateProgress(70);
+
+          let lista = textoCompleto.split('\n');
+          let listafiltrada = [];
+          
+          lista.forEach(function(linha) {
+            if (linha.trim() !== '') {
+              listafiltrada.push(linha);
+            }
+          });
+
+          listafiltrada.forEach(function(linha, index) {
+            if (linha.trim() !== '') {
+              console.log(linha, index);
+              if (linha === 'PROTOCOLO DE REQUERIMENTO') {
+                protocoloreq = listafiltrada[index + 1];
+              }
+              if (linha === 'CPF:') {
+                cpf = listafiltrada[index + 1];
+              }
+              if (linha === 'Requerente') {
+                nome = listafiltrada[index + 1];
+              }
+              if (linha === 'Nascimento:') {
+                nascimento = listafiltrada[index + 1];
+              }
+              if (linha === 'Serviço') {
+                beneficio = listafiltrada[index + 1];
+              }
+            }
+          });
+
+          let nomeseparado = nome.split(' ').filter(palavra => palavra.toLowerCase() !== 'de');
+          senha = `${nomeseparado[0][0].toUpperCase()}${nomeseparado[1][0].toLowerCase()}${nascimento.replaceAll('/', '')}@`;
+          
+          console.log(`Protocolo de requerimento: ${protocoloreq}`);
+          console.log(`CPF: ${cpf}`);
+          console.log(`Nome: ${nome}`);
+          console.log(`Nascimento: ${nascimento}`);
+          console.log(`Benefício: ${beneficio}`);
+          
+          document.getElementById('textoPDF').innerText = textoCompleto;
+
+          updateProgress(90);
+
+          // Atualizar campos
+          const campos = [
+            {id: 'protocoloreq', valor: protocoloreq},
+            {id: 'nome', valor: nome},
+            {id: 'cpf', valor: cpf},
+            {id: 'nascimento', valor: nascimento},
+            {id: 'senha', valor: senha},
+            {id: 'beneficio', valor: beneficio}
+          ];
+
+          campos.forEach(campo => {
+            const input = document.getElementById(campo.id);
+            const visibleInput = document.getElementById(campo.id + '_visible');
+            input.type = "text";
+            input.value = campo.valor;
+            if (visibleInput) {
+              visibleInput.value = campo.valor;
+            }
+          });
+
+          const labelsup = document.getElementById('labelsup');
+          labelsup.style.display = "none";
+          
+          const botaosub = document.getElementById('botaosub');
+          botaosub.style.display = "flex";
+
+          // Mostrar labels com animação
+          const labels = document.querySelectorAll('.labels');
+          labels.forEach((label, index) => {
+            label.style.display = 'block';
+            setTimeout(() => {
+              label.classList.add('active');
+            }, index * 100);
+          });
+
+          // Mostrar mensagem de sucesso
+          const successMessage = document.getElementById('successMessage');
+          successMessage.style.display = 'flex';
+          setTimeout(() => {
+            successMessage.style.display = 'none';
+          }, 3000);
+
+          updateProgress(100);
+        };
+
+        fileReader.readAsArrayBuffer(file);
+      }
+    });
+
+    // Adicionar efeito de loading no botão de submit
+    document.getElementById('forming').addEventListener('submit', function() {
+      const spinner = document.getElementById('loadingSpinner');
+      const button = document.getElementById('botaosub');
+      spinner.style.display = 'block';
+      button.disabled = true;
+    });
+
+    // Drag and drop para o arquivo
+    const fileInputDisplay = document.querySelector('.file-input-display');
+    
+    fileInputDisplay.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileInputDisplay.style.borderColor = 'var(--primary-color)';
+      fileInputDisplay.style.background = '#f1f5f9';
+    });
+
+    fileInputDisplay.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      fileInputDisplay.style.borderColor = 'var(--border-color)';
+      fileInputDisplay.style.background = '#f8fafc';
+    });
+
+    fileInputDisplay.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileInputDisplay.style.borderColor = 'var(--border-color)';
+      fileInputDisplay.style.background = '#f8fafc';
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        document.getElementById('inputPDF').files = files;
+        document.getElementById('inputPDF').dispatchEvent(new Event('change'));
+      }
+    });
+  </script>
+</body>
+</html>
+

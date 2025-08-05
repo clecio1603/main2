@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Pontos para Aposentadoria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        display: none; /* Inicialmente oculta */
+    }
+    th, td {
+        border: 1px solid black;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+</style>
+<body>
+<div class="container mt-5">
+    <h2 class="text-center">Sistema de Pontos para Aposentadoria</h2>
+    <form id="formAposentadoria">
+        <!-- Data de Nascimento -->
+        <div class="mb-3">
+            <label for="dataNascimento" class="form-label">Data de Nascimento:</label>
+            <input type="date" class="form-control" id="dataNascimento" required>
+        </div>
+
+        <!-- Seleção de Gênero -->
+        <div class="mb-3">
+            <label for="genero" class="form-label">Gênero:</label>
+            <select class="form-control" value = 'M' id="genero" required>
+                <option value="">Selecione</option>
+                <option value="M">Masculino</option>
+                <option value="F">Feminino</option>
+            </select>
+        </div>
+        
+        <!-- Seleção de Profissão -->
+        <div class="mb-3">
+            <label for="genero" class="form-label">Classe:</label>
+            <select class="form-control" value = 'comum' id="classe" required>
+                <option value="comum">Comum</option>
+                <option value="professor">Professor</option>
+            </select>
+        </div>
+
+        <!-- Vínculo Atual (Obrigatório) -->
+        <div class="mb-3">
+            <label class="form-label">Vínculo Atual - Data de Entrada:</label>
+            <input type="date" class="form-control" id="dataEntradaAtual" required>
+        </div>
+
+        <!-- Vínculos Anteriores (Opcionais) -->
+        <div id="vinculosContainer"></div>
+        <button type="button" id="adicionarVinculo" class="btn btn-secondary mb-3">Adicionar Vínculo</button>
+        
+        <!-- Botão para Capturar Dados -->
+        <button type="button" id="capturarDados" class="btn btn-primary">Capturar Dados</button>
+    </form>
+    
+    <!-- Resultado -->
+    <h1>Tabela de Aposentadoria</h1>
+    <table id="tabela-aposentadoria">
+        <!-- Cabeçalho da Tabela -->
+        <thead>
+            <tr>
+                <th>Data em que atinge os pontos</th>
+                <th>Pontos</th>
+                <th>Pontos Necessários</th>
+                <th>Idade Atual</th>
+                <th>Tempo de Contribuição</th>
+            </tr>
+        </thead>
+        <!-- Corpo da Tabela -->
+        <tbody>
+            <tr>
+                <td id="data-aposentadoria-1"></td>
+                <td id="pontos-1"></td>
+                <td id="pontos-necessarios-1"></td>
+                <td id="idadefinal"></td>
+                <td id='tempodecontribuicao'><</td>
+            </tr>
+        </tbody>
+        <thead>
+            <tr>
+                <th>Idade mínima</th>
+                <th>Tempo minímo de contribuição</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td id="idademinima"></td>
+                <td id="tempominimo"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const adicionarVinculo = document.getElementById("adicionarVinculo");
+    const capturarDados = document.getElementById("capturarDados");
+    const vinculosContainer = document.getElementById("vinculosContainer");
+    const resultado = document.getElementById("resultado");
+
+    // Função para adicionar um novo campo de vínculo
+    adicionarVinculo.addEventListener("click", function () {
+        const novoVinculo = document.createElement("div");
+        novoVinculo.classList.add("mb-3");
+        novoVinculo.innerHTML = `
+            <div class="input-group mb-2">
+                <input type="date" class="form-control dataInicio" placeholder="Data de Início">
+                <input type="date" class="form-control dataFim" placeholder="Data de Fim">
+                <button type="button" class="btn btn-danger remove-vinculo">Remover</button>
+            </div>`;
+        vinculosContainer.appendChild(novoVinculo);
+    });
+
+    // Função para remover um vínculo
+    vinculosContainer.addEventListener("click", function (e) {
+        if (e.target.classList.contains("remove-vinculo")) {
+            e.target.parentElement.parentElement.remove();
+        }
+    });
+
+    function dataparastr(data){
+        let dia = data.getDate();
+        let mes = data.getMonth() + 1; // Meses começam do 0 (Janeiro é 0)
+        let ano = data.getFullYear();
+
+        // Adicionando zero à esquerda para dia e mês, se necessário
+        if (dia < 10) {
+            dia = '0' + dia;
+        }
+        if (mes < 10) {
+            mes = '0' + mes;
+        }
+        let dataString = dia + '/' + mes + '/' + ano;
+        return dataString;
+    };
+    function converterDias(dias) {
+        const anos = Math.floor(dias / 365); // Calcula os anos
+        dias = dias % 365; // Restante de dias após subtrair os anos
+    
+        const meses = Math.floor(dias / 30); // Calcula os meses (aproximadamente)
+        dias = dias % 30; // Restante de dias após subtrair os meses
+    
+        return `${anos} anos, ${meses} meses, ${dias} dias`;
+    }
+    // Função para capturar os dados
+    capturarDados.addEventListener("click", function () {
+        const pontoshomem = {
+            2020:97,2021:98,
+            2022:99,2023:100,2024:101,2025:102,
+            2026:103,2027:104,2028:105,
+            'default':105
+        };
+
+        const mulher = {
+            2020:87,2021:88,
+            2022:89,2023:90,2024:91,2025:92,
+            2026:93,2027:94,2028:95,2029:96,
+            2030:97,2031:98,2032:99,2033:100,
+            'default':100
+        };
+        const pontosprof = {
+            2020:92,2021:93,
+            2022:94,2023:95,2024:96,2025:97,
+            2026:98,2027:99,2028:100,
+            'default':100
+        };
+
+        const mulherprof = {
+            2020:82,2021:83,
+            2022:84,2023:85,2024:86,2025:87,
+            2026:88,2027:89,2028:90,2029:91,
+            2030:92,
+            'default':92
+        };
+
+        // Captura as variáveis
+        const dataNascimento = new Date(document.getElementById("dataNascimento").value);
+        const dataEntradaAtual = new Date(document.getElementById("dataEntradaAtual").value);
+        const genero = document.getElementById("genero").value;
+        const classe = document.getElementById("classe").value;
+
+        if (!genero || !dataNascimento || !dataEntradaAtual) {
+            alert("Por favor, preencha todos os campos obrigatórios.");
+            return;
+        }
+    
+        // Calcula a idade corretamente, considerando mês e dia
+        const hoje = new Date();
+        let idadeAtual = hoje.getFullYear() - dataNascimento.getFullYear();
+        const mesAtual = hoje.getMonth();
+        if (mesAtual < dataNascimento.getMonth() || (mesAtual === dataNascimento.getMonth() && hoje.getDate() < dataNascimento.getDate())) {
+            idadeAtual--;  // Decrementa a idade caso a data de nascimento ainda não tenha ocorrido neste ano
+        }
+    
+        // Captura os vínculos de serviço
+        const vinculos = [];
+        const vinculosInputs = vinculosContainer.querySelectorAll(".input-group");
+        vinculosInputs.forEach(input => {
+            const dataInicio = input.querySelector(".dataInicio").value;
+            const dataFim = input.querySelector(".dataFim").value;
+            if (dataInicio && dataFim) {
+                vinculos.push({ inicio: dataInicio, fim: dataFim });
+            }
+        });
+        
+        let diasextras = 0; //dias advindo
+
+        //COMEÇA A PARTE DE CÁLCULO
+        //console.log("Vínculos: ", vinculos );
+        vinculos.forEach(function(item){
+            let data1 = new Date(item.inicio)
+            let data2 = new Date(item.fim)
+            let diferencaMs = data2 - data1; //diferença em milisegundo
+            let diferencaDias = diferencaMs / (1000 * 60 * 60 * 24);
+            diasextras = diasextras + diferencaDias
+            });
+
+        //console.log(diasextras)
+        
+        //pontos da data de nascimento
+
+        let diahoje = new Date();  // Cria um novo objeto Date com a data e hora atuais
+        diahoje.setHours(0, 0, 0, 0);  // Zera as horas, minutos, segundos e milissegundos
+        //let dataFormatada = diahoje.toLocaleDateString('en-CA')
+
+        let pontosnascimento = (diahoje - dataNascimento) / (1000 * 60 * 60 * 24);
+
+        let pontoshoje =  ( (diahoje - dataEntradaAtual) / (1000 * 60 * 60 * 24) ) + diasextras;
+        
+        let pontosiniciais = pontoshoje + pontosnascimento;
+        
+        let pontos;
+        let idademinimavar;
+        let tempodecontribuicaominimo;
+
+        if (genero === 'M' && classe === 'comum'){
+            pontos = pontoshomem;
+            idademinimavar = 'Antes de 2022 -> 61 anos; depois -> 62'
+            tempodecontribuicaominimo = '35 Anos de contribuição com 20 de serviço Público'
+        } 
+        if (genero === 'F' && classe === 'comum'){
+            pontos = mulher;
+            idademinimavar = 'Antes de 2022 -> 56 anos; depois -> 57'
+            tempodecontribuicaominimo = '30 Anos de contribuição com 20 de serviço Público'
+        }
+        if (genero === 'M' && classe === 'professor'){
+            pontos = pontosprof;
+            idademinimavar = 'Antes de 2022 -> 56 anos; depois -> 57'
+            tempodecontribuicaominimo = '30 Anos de contribuição'
+        }
+        if (genero === 'F' && classe === 'professor'){
+            pontos = mulherprof;
+            idademinimavar = 'Antes de 2022 -> 56 anos; depois -> 57'
+            tempodecontribuicaominimo = '25 Anos de contribuição'
+        }
+        
+        let pontosnow;
+        let pontosnecessarios;
+        while (true) {
+            let ano = diahoje.getFullYear(); //pegando o ano
+                // Verifica se a chave (ano) existe no objeto
+
+
+            if (ano in pontos) {
+                pontosnow = pontos[ano]; // Retorna o valor associado ao ano
+            } else {
+                pontosnow = pontos['default'] // Retorna um valor padrão se a chave não existir
+            }
+
+            pontosnecessarios = pontosnow * 365
+            if (pontosiniciais >= pontosnecessarios){
+                break
+            } else{
+                diahoje.setDate(diahoje.getDate() + 1);
+                pontosiniciais = pontosiniciais + 2;
+                pontoshoje = pontoshoje + 1
+                console.log(diahoje)
+            }
+        }
+        let tabela = document.getElementById('tabela-aposentadoria');
+        tabela.style.display = 'table'; // Torna a tabela visível
+
+        let pontos1 = document.getElementById('pontos-1');
+        let necessario = document.getElementById('pontos-necessarios-1');
+        let aposentadoria = document.getElementById('data-aposentadoria-1');
+        let idadefinal = document.getElementById('idadefinal');
+        let tdc = document.getElementById('tempodecontribuicao');
+        let idademinima = document.getElementById('idademinima');
+        let tempominimodc = document.getElementById('tempominimo');
+        pontos1.innerHTML = pontosiniciais;
+        necessario.innerHTML = `${pontosnecessarios} (${pontosnow} * 365)`;
+        // Montando a data no formato dd/mm/yyyy
+
+        let dataString = dataparastr(diahoje)
+        aposentadoria.innerHTML = dataString;
+
+        let idadeatual = converterDias((diahoje - dataNascimento) / (1000 * 60 * 60 * 24))
+        let tempodecontribuicao = converterDias(pontoshoje)
+
+        idadefinal.innerHTML = idadeatual
+        tdc.innerHTML = tempodecontribuicao
+
+        idademinima.innerHTML = idademinimavar
+        tempominimodc.innerHTML = tempodecontribuicaominimo
+    });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

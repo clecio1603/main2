@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabelas Editáveis</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+        }
+        .editable {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 5px;
+        }
+        .editable:focus {
+            background-color: #fff;
+            border-color: #007bff;
+            outline: none;
+        }
+        .table-container {
+            margin-top: 20px;
+        }
+        .table {
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+        .table th {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        .table td {
+            background-color: #fff;
+            border: none;
+            border-bottom: 1px solid #ddd;
+        }
+        .table tr {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .table thead th:first-child {
+            border-top-left-radius: 10px;
+        }
+        .table thead th:last-child {
+            border-top-right-radius: 10px;
+        }
+        .highlight {
+            background-color: #007bff;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .form-container {
+            margin-top: 20px;
+        }
+        .name-highlight {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/settings">Configurações</a>
+            <a href="/logout" class="logout-btn">Sair</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container mt-5">
+            <button type="button" class="btn btn-primary" onclick="saveAllData()">Salvar Todos</button>
+
+            <button type="button" class="btn btn-secondary" onclick="saveToAnotherPlace()">Salvar dados em excel</button>
+
+            <img id="meuGif" src="{{ url_for('static', filename='imgdoc/ZKZg.gif') }}" alt="Meu GIF" class="mt-3">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar" style="width: 33%;">Fase 01: Captura de fichas financeiras</div>
+            </div>
+            <div class="name-highlight">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" value="{{ data['nome'] }}" class="form-control" />
+            </div>
+            {% for year, details in data.items() if year != 'nome' %}
+            <form class="form-container" data-year="{{ year }}">
+                <div class="highlight">
+                    <h4>{{ year }}</h4>
+                </div>
+                <div class="table-container">
+                    <table class="table table-bordered">
+                        <thead>
+                        <tr>
+                            <th>Mês</th>
+                            <th>Valor</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                            {% set key = 'Vencimento' if 'Vencimento' in details else 'Total de Vencimentos' %}
+                            {% for month in range(1, 14) %}
+                                {% if month <= details[key] | length %}
+                                    {% set value = details[key][month - 1] %}
+                                    <tr>
+                                        <td>{{ "{:02}".format(month) }}</td> <!-- Formato numérico com 2 dígitos -->
+                                        <td contenteditable="true" class="editable">{{ value }}</td> <!-- Exibe o valor -->
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+            {% endfor %}
+        </div>        
+    </div>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        const gif = document.getElementById('meuGif');
+        function saveAllData() {
+            gif.style.display = 'block';
+            const nome = document.getElementById('nome').value;
+            const forms = document.querySelectorAll('form.form-container');
+            const allData = [];
+        
+            forms.forEach(form => {
+                const year = form.getAttribute('data-year');
+                const table = form.querySelector('table');
+                const rows = table.querySelectorAll('tbody tr');
+                const data = [];
+        
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const month = cells[0].innerText.trim();
+                    const value = cells[1].innerText.trim();
+                    data.push({ month: month, value: value });
+                });
+        
+                allData.push({ year: year, data: data });
+            });
+        
+            const payload = {
+                nome: nome,
+                tables: allData
+            };
+        
+            console.log('Dados a serem enviados:', payload);
+        
+            fetch('/inserirpdfficha3', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+                if (data.message === "Dados recebidos com sucesso!") {
+                    window.location.href = "/adicionais";
+                }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            });
+        }
+
+        function saveToAnotherPlace() {
+            gif.style.display = 'block';
+            const nome = document.getElementById('nome').value;
+            const forms = document.querySelectorAll('form.form-container');
+            const allData = [];
+        
+            forms.forEach(form => {
+                const year = form.getAttribute('data-year');
+                const table = form.querySelector('table');
+                const rows = table.querySelectorAll('tbody tr');
+                const data = [];
+        
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const month = cells[0].innerText.trim();
+                    const value = cells[1].innerText.trim();
+                    data.push({ month: month, value: value });
+                });
+        
+                allData.push({ year: year, data: data });
+            });
+        
+            const payload = {
+                nome: nome,
+                tables: allData
+            };
+        
+            console.log('Dados a serem enviados:', payload);
+        
+            fetch('/fichatoexcelpt1', {  // Alterar para a nova rota
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+                if (data.message === "Dados recebidos com sucesso!") {
+                    window.location.href = "/fichatoexcelpt2";  // Redirecionar se necessário
+                }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
+</html>

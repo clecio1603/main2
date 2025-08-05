@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Menu</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .menu-title {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 24px;
+            color: #007bff;
+        }
+        .separator {
+            width: 50%;
+            height: 2px;
+            background-color: #007bff;
+            margin: 10px auto;
+        }
+        .menu-item {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            background-color: #ffffff;
+        }
+        .menu-item:hover {
+            background-color: #e9ecef;
+            transform: scale(1.05); /* Aumenta um pouco ao passar o mouse */
+        }
+        .menu-item h3 {
+            color: #084891;
+        }
+        .menu-item p {
+            color: #495057;
+        }
+        .button-container {
+            margin: 40px 0; /* Margem em volta do container dos botões */
+        }
+        .col-md-4 {
+            margin-bottom: 20px; /* Adiciona espaço entre as colunas */
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+            <a href="/portal1 ">Início</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="container">
+            <a href="{{ url_for('second.downloadextrato') }}" class="btn btn-success btn-lg" role="button">
+                Download - Extrato de progressão
+            </a>
+            <!-- Botão de download para o arquivo PDF -->
+            <a href="{{ url_for('second.downloadficha') }}" class="btn btn-danger btn-lg" role="button">
+                Download - Extrato de Ficha financeira
+            </a>
+            <div class="menu-title">Selecione a tabela</div>
+            <div class="separator"></div>
+            <div class="button-container">
+                <form action="{{ url_for('petdesvio') }}" method="POST">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button type="submit" name="menu_option" value="page1" class="menu-item">
+                                <h3>Técnico em enfermagem</h3>
+                                <p>descrição 1</p>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+    </script>
+</body>
+</html>

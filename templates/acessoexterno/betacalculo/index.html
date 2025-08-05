@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html style="font-size: 1rem;" lang="pt">
+
+<head>
+  <meta name="viewport" content="width=1024">
+  <meta charset="utf-8">
+  <meta name="keywords" content="Contate-nos">
+  <meta name="description" content="">
+  <title>Página 2</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='externojssecss/page1/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='externojssecss/page1/nicepage.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='externojssecss/page1/Página-2.css') }}">
+  <script src="{{ url_for('static', filename='externojssecss/page1/jquery.js') }}"></script>
+  <script src="{{ url_for('static', filename='externojssecss/page1/nicepage.js') }}"></script>
+  <script src="{{ url_for('static', filename='externojssecss/page1/scriptbeta.js') }}"></script>
+  <link id="u-theme-google-font" rel="stylesheet"
+    href="https://fonts.googleapis.com/css?family=Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
+  <style>
+    @media (max-width: 768px) {
+      .u-layout-cell {
+        width: 100% !important;
+        display: block;
+      }
+    
+      .u-container-layout {
+        padding: 1rem !important;
+      }
+    
+      .u-form-group, .form-group {
+        width: 100%;
+        display: block;
+        margin-bottom: 1rem;
+      }
+    
+      input[type="number"],
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      select {
+        font-size: 1rem;
+        padding: 0.625rem;
+        width: 100% !important;
+        box-sizing: border-box;
+      }
+    
+      button, .btn-imprimir {
+        width: 100%;
+        font-size: 1rem;
+      }
+    
+      .calculadora-container {
+        flex-direction: column;
+      }
+    }
+  </style>
+  
+  <style>
+    body {
+      margin: 0;
+      height: 200vh; /* para criar rolagem */
+      background-image: #04042c; /* substitua pelo seu caminho */
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-attachment: fixed; /* 🚨 faz o background ficar fixo */
+      background-position: center;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact; /* padrão futuro */
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+      }
+    
+      /* Oculta elementos desnecessários */
+      .nao-imprimir {
+        display: none !important;
+      }
+    
+      /* Garante que o conteúdo ocupe a página inteira */
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+      }
+    
+      /* Evita que áreas com scroll sejam cortadas */
+      .tabela-scroll, .container-scroll {
+        overflow: visible !important;
+        height: auto !important;
+      }
+        @page {
+        size: auto;
+        margin: 10mm;
+      }
+    }
+    #municipal-campos, #estadual-campos {
+      display: block;
+      overflow: visible; /* Garantir que os campos não sejam cortados */
+      padding: 0.625rem; /* Adicionar algum padding, caso necessário */
+      box-sizing: border-box; /* Garantir que o padding não ultrapasse o tamanho do contêiner */
+    }
+    .u-form-group u-form-partition-factor-2 {
+      width: 100%; /* Garantir que os campos ocupem toda a largura disponível */
+    }
+    
+    .u-input {
+      width: 100%; /* Certifique-se de que os inputs ocupem toda a largura do contêiner */
+    }
+    #form1, #form2 {
+      transition: transform 0.5s ease;
+      position: absolute;
+      width: 100%;
+    }
+    #div12 {
+      display: none; /* Inicialmente escondida */
+      width: 100%;   /* Ocupa 100% da largura do contêiner */
+      height: 100%;  /* Ocupa 100% da altura do contêiner */
+      flex-grow: 1;  /* Expande se o contêiner for Flexbox */
+      flex-basis: 0; /* Garante que a div cresça dentro de seu contêiner */
+    }
+    html, body {
+      height: 100%; /* Garantir que a altura seja 100% */
+      margin: 0; /* Remover margens padrões */
+
+    }
+    button {
+      padding: 0.625rem 1.25rem;
+      background-color: #478ac9;
+      color: white;
+      border: none;
+      border-radius: 0.3125rem;
+      cursor: pointer;
+    }
+    
+    button:hover {
+      background-color: #3578a5;
+    }
+    /* Estilo do botão */
+    .btn-imprimir {
+      background-color:  #3578a5; /* Cor de fundo */
+      border: none;
+      color: white;
+      padding: 0.625rem 1.25rem;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 1rem;
+      margin: 4px 2px;
+      cursor: pointer;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Estilo do ícone dentro do botão */
+    .btn-imprimir i {
+        margin-right: 8px;
+    }
+    @media (max-width: 768px) {
+      /* Estilos para tablets e celulares */
+      .container {
+        flex-direction: column;
+        padding: 0.625rem;
+      }
+    }
+  </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const phoneInput = document.getElementById('phone-838e');
+      phoneInput.addEventListener('input', function (e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 11) {
+          value = value.slice(0, 11);
+        }
+        let formatted = '';
+        if (value.length > 0) {
+          formatted += '(' + value.substring(0, 2);
+        }
+        if (value.length >= 3) {
+          formatted += ') ' + value.substring(2, value.length >= 7 ? 7 : value.length);
+        }
+        if (value.length >= 7) {
+          formatted += '-' + value.substring(7);
+        }
+        e.target.value = formatted;
+      });
+    });
+  </script>
+  
+
+  <script>
+    document.querySelectorAll('*').forEach((el) => el.style.overflow = 'auto');
+  </script>
+  <meta name="theme-color" content="#478ac9">
+  <meta property="og:title" content="Página 2">
+  <meta property="og:type" content="website">
+  <meta data-intl-tel-input-cdn-path="intlTelInput/">
+</head>
+
+<body data-lang="pt", background-color: #04042c;>
+  <section class="u-clearfix u-palette-1-base u-section-1">
+
+    <div style="text-align: center; padding: 1.25rem;" 
+        data-animation-name="customAnimationIn"
+        data-animation-duration="1500" 
+        data-animation-delay="200">
+    <div style="display: inline-block; background-color: white; padding: 0.625rem 1.25rem; border-radius: 0.5rem; box-shadow: 0 2px 0.5rem rgba(0,0,0,0.1);">
+      <img src="{{ url_for('static', filename='externojssecss/page1/image-removebg-preview.png') }}" alt="Logo do Escritório" style="max-width: 12.5rem; ">
+    </div>
+    <div class=" u-gutter-30 u-layout-wrap-1">
+      <div class="u-layout" id = "tabelacalculadora">
+        <div class="u-layout-row">        
+          <div class="u-container-style u-layout-cell u-radius u-shape-round u-size-80 u-white u-layout-cell-1"
+            data-animation-name="customAnimationIn"
+            data-animation-duration="1500"
+            data-animation-delay="200"
+            id="div12"
+            style="display: none;">
+
+          <div class="u-container-layout u-valign-top u-container-layout-5">
+            <div class="u-align-right u-form u-form-1" style="position: relative; min-height: 400px;">
+              
+              <!-- Seção Calculadora -->
+              <section id="calculadora" class="calculadora">
+                <div class="container">
+                    <h2 class="section-title nao-imprimir">Descubra quanto você está perdendo</h2>
+                    <p class="calculadora-intro nao-imprimir">Utilize nossa calculadora para estimar quanto você deveria receber pelos sábados letivos trabalhados:</p>
+            
+                    <div class="calculadora-container">
+                        <div class="calculadora-form">
+                          <h5 class="section-title" style="font-size: 1.25rem; font-weight: bold; text-align: center; margin-top: 0;">2020</h5>
+                            <div class="form-group">
+                                <label for="carga-horaria">Carga horária semanal:</label>
+                                <input type="number" id="carga-horaria-2020" placeholder="Ex: 20, 30 ou 40" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="remuneracao">Remuneração mensal (R$):</label>
+                                <input type="number" id="remuneracao-2020" placeholder="Ex: 3000,00" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="sabados">Quantidade de sábados letivos por ano:</label>
+                                <input type="number" id="sabados-2020" placeholder="Ex: 10" min="1" max="52">
+                            </div>
+                            <h5 class="section-title" style="font-size: 1.25rem; font-weight: bold; text-align: center; margin-top: 0;">2021</h5>
+                            <div class="form-group">
+                                <label for="carga-horaria">Carga horária semanal:</label>
+                                <input type="number" id="carga-horaria-2021" placeholder="Ex: 20, 30 ou 40" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="remuneracao">Remuneração mensal (R$):</label>
+                                <input type="number" id="remuneracao-2021" placeholder="Ex: 3000,00" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="sabados">Quantidade de sábados letivos por ano:</label>
+                                <input type="number" id="sabados-2021" placeholder="Ex: 10" min="1" max="52">
+                            </div>
+                            <h5 class="section-title" style="font-size: 1.25rem; font-weight: bold; text-align: center; margin-top: 0;">2022</h5>
+                            <div class="form-group">
+                                <label for="carga-horaria">Carga horária semanal:</label>
+                                <input type="number" id="carga-horaria-2022" placeholder="Ex: 20, 30 ou 40" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="remuneracao">Remuneração mensal (R$):</label>
+                                <input type="number" id="remuneracao-2022" placeholder="Ex: 3000,00" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="sabados">Quantidade de sábados letivos por ano:</label>
+                                <input type="number" id="sabados-2022" placeholder="Ex: 10" min="1" max="52">
+                            </div>
+                            <h5 class="section-title" style="font-size: 1.25rem; font-weight: bold; text-align: center; margin-top: 0;">2023</h5>
+                            <div class="form-group">
+                                <label for="carga-horaria">Carga horária semanal:</label>
+                                <input type="number" id="carga-horaria-2023" placeholder="Ex: 20, 30 ou 40" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="remuneracao">Remuneração mensal (R$):</label>
+                                <input type="number" id="remuneracao-2023" placeholder="Ex: 3000,00" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="sabados">Quantidade de sábados letivos por ano:</label>
+                                <input type="number" id="sabados-2023" placeholder="Ex: 10" min="1" max="52">
+                            </div>
+                            <h5 class="section-title" style="font-size: 1.25rem; font-weight: bold; text-align: center; margin-top: 0;">2024</h5>
+                            <div class="form-group">
+                                <label for="carga-horaria">Carga horária semanal:</label>
+                                <input type="number" id="carga-horaria-2024" placeholder="Ex: 20, 30 ou 40" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="remuneracao">Remuneração mensal (R$):</label>
+                                <input type="number" id="remuneracao-2024" placeholder="Ex: 3000,00" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="sabados">Quantidade de sábados letivos por ano:</label>
+                                <input type="number" id="sabados-2024" placeholder="Ex: 10" min="1" max="52">
+                            </div>
+                            <h5 class="section-title" style="font-size: 1.25rem; font-weight: bold; text-align: center; margin-top: 0;">2025</h5>
+                            <div class="form-group">
+                                <label for="carga-horaria">Carga horária semanal:</label>
+                                <input type="number" id="carga-horaria-2025" placeholder="Ex: 20, 30 ou 40" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="remuneracao">Remuneração mensal (R$):</label>
+                                <input type="number" id="remuneracao-2025" placeholder="Ex: 3000,00" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="sabados">Quantidade de sábados letivos por ano:</label>
+                                <input type="number" id="sabados-2025" placeholder="Ex: 10" min="1" max="52">
+                            </div>
+                          <button id="calcular" class="btn-primary">Calcular</button>
+                        </div>
+                        
+                        <div class="calculadora-resultado" id="resultado">
+                          <h3>Resultado do cálculo:</h3>
+                          <div id="resultados-anuais">
+                              <!-- Resultados individuais dos anos serão inseridos aqui -->
+                          </div>
+                          <div class="resultado-item">
+                              <span>Total de horas extras:</span>
+                              <span id="total-horas">0h</span>
+                          </div>
+                          <div class="resultado-item destaque">
+                              <span>Valor total estimado a receber:</span>
+                              <span id="valor-total">R$ 0,00</span>
+                          </div>
+                          <div class="resultado-mensagem">
+                            <button class="btn-imprimir nao-imprimir" onclick="window.print()">
+                              <img src="{{ url_for('static', filename='externojssecss/page1/printer.png') }}" alt="printer" style="max-width: 3.125rem;">
+                            </button>
+                            <p>Este é o valor que você pode estar deixando de receber anualmente!</p>
+                            <p>Este cálculo apresenta apenas uma estimativa dos valores a receber, considerando uma jornada de 8 horas por sábado letivo e o adicional de 50% sobre as horas extras, destinado exclusivamente para fins de consulta. Os valores informados são nominais, sem a aplicação de correção monetária, juros ou demais encargos legais. Ressaltamos que este cálculo tem caráter meramente referencial e não substitui a análise individualizada realizada por um advogado especializado.</p>
+                          </div>
+                          
+                      </div>
+                    </div>
+                </div>
+            </section>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Formulários -->
+        <div class="u-align-center u-container-align-center u-container-style u-layout-cell u-radius u-shape-round u-size-30 u-white u-layout-cell-2"
+        data-animation-name="customAnimationIn" data-animation-duration="1500" data-animation-delay="200" id="formularioesquerda">
+        <div class="u-container-layout u-valign-top u-container-layout-5">
+          <div class="u-align-left u-form u-form-1" style="position: relative; min-height: 25rem;">
+            <!-- Formulário 1 -->
+            <form id="form1" class="u-clearfix u-form-spacing-28 u-form-vertical u-inner-form" style="padding: 0px;" source="email"
+              name="form">
+              <h3 class="u-form-group u-form-text u-text u-text-8">Insira suas informações</h3>
+              <div class="u-form-group u-form-name u-form-partition-factor-2">
+                <label for="fonea22" class="u-label">Telefone para contato</label>
+                <input type="tel"
+                  pattern="\+?\d{0,3}[\s\(\-]?([0-9]{2,3})[\s\)\-]?([\s\-]?)([0-9]{3})[\s\-]?([0-9]{2})[\s\-]?([0-9]{2})"
+                  placeholder="insira seu telefone" id="phone-838e" name="phone"
+                  class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input u-input-rectangle"
+                  required>
+              </div>
+              <div class="u-form-email u-form-group u-form-partition-factor-2">
+                <label for="email-5a14" class="u-label">Email</label>
+                <input type="email" placeholder="Insira um E-mail válido" id="email-5a14" name="email"
+                  class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input u-input-rectangle"
+                  required>
+              </div>
+              <div class="u-form-group u-form-phone u-form-group-4">
+                <label for="phone-838e" class="u-label">Seu nome completo</label>
+                <input type="text" placeholder="Insira seu nome completo" id="fonea22" name="nomedapessoa"
+                  class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input u-input-rectangle"
+                  required>
+              </div>
+              <div class="u-form-agree u-form-group">
+                <input type="checkbox" id="agree-5f06" name="agree" class="u-agree-checkbox u-field-input" required="">
+                <label for="agree-5f06" class="u-agree-label u-field-label">
+                  Eu aceito
+                  <a class="u-btn u-button-link u-none u-text-palette-1-base u-btn-1" href="#">os termos de serviço</a>
+                </label>
+              </div>
+              <!-- Botão Prosseguir -->
+            </form>
+          </div>
+        </div>
+        </div>
+
+        <!-- Formulário à Direita (duplicado) -->
+        <div class="u-align-center u-container-align-center u-container-style u-layout-cell u-radius u-shape-round u-size-30 u-white u-layout-cell-2"
+        data-animation-name="customAnimationIn" data-animation-duration="1500" data-animation-delay="200" id="formulariodireita">
+        <div class="u-container-layout u-valign-top u-container-layout-5">
+          <div class="u-align-left u-form u-form-1" style="position: relative; min-height: 25rem;">
+            <form id="form2" class="u-clearfix u-form-spacing-28 u-form-vertical u-inner-form" style="padding: 0px;" source="email" name="form">
+
+              <div class="u-form-group u-form-phone u-form-group-4">
+                <label for="chavekey" class="u-label">Informe sua chave</label>
+                <input type="text" placeholder="Chave de cálculo" id="chavekey" name="chavekey"
+                  class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input u-input-rectangle"
+                  required>
+              </div>
+
+                <!-- Campo para selecionar se é servidor estadual ou municipal -->
+                <div class="u-form-group">
+                  <label for="tipo-servidor" class="u-label">Tipo de Servidor</label>
+                  <select id="tipo-servidor" name="tipo-servidor" class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input u-input-rectangle" onchange="mostrarCampos()">
+                    <option value="">Selecione</option>
+                    <option value="municipal">Servidor Municipal</option>
+                    <option value="estadual">Servidor Estadual</option>
+                    <option value="federal">Servidor Federal</option>
+                  </select>
+                </div>
+              
+                <div id="campos" style="display:none;">
+                  <div class="u-form-group u-form-phone u-form-group-4">
+                    <label for="estado-municipal" class="u-label">Estado</label>
+                    <input type="text" id="estado" name="estado" placeholder="Insira o estado" class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input margin-top: 0">
+                  </div>
+                  <div class="u-form-group u-form-phone u-form-group-4">
+                    <label for="municipio" class="u-label">Município</label>
+                    <input type="text" id="municipio" name="municipio" placeholder="Insira o município" class="u-border-2 u-border-grey-75 u-border-no-left u-border-no-right u-border-no-top u-input u-input-rectangle">
+                  </div>
+                </div>
+              <!-- Botão Prosseguir -->
+              <div class="u-form-group">
+                <button type="button" onclick="proximoFormulario()" class="u-btn u-button-style u-palette-1-base u-btn-1">Prosseguir</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer style="background-color: #04042c; color: white; text-align: center; padding: 0.9375rem; margin-top: 2.5rem; position: relative;">
+      © 2025 Dias & Lima. Todos os direitos reservados.  Telefone:  (63) 99202-1651 <br> <a href="https://www.instagram.com/dias.limaadvogados/" target="_blank">   <img src="{{ url_for('static', filename='externojssecss/page1/instagram.png') }}" alt="Ir para exemplo" style="width: 29px;"> </a> <a href="https://maps.app.goo.gl/JfMHxQrMwMZPLotF9" target="_blank">   <img src="{{ url_for('static', filename='externojssecss/page1/localização.png') }}" alt="Ir para exemplo" style="width: 29px;"> </a>
+    </footer>
+  </section>
+</body>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const anos = [2020, 2021, 2022, 2023, 2024, 2025];
+  const somaSabados = {}; // guarda as somas por ano
+  let campoAberto = null;
+
+  anos.forEach(ano => {
+    const input = document.getElementById(`sabados-${ano}`);
+
+    if (!input) return;
+
+    // Cria container relativo
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    input.addEventListener("blur", () => {
+      setTimeout(() => { // atraso para garantir focus no novo campo
+        const qtd = parseInt(input.value);
+        if (isNaN(qtd) || qtd <= 0) return;
+
+        // Fecha outro se aberto
+        if (campoAberto && campoAberto !== ano) {
+          const anterior = document.getElementById(`campo-horas-wrapper-${campoAberto}`);
+          if (anterior) anterior.remove();
+        }
+
+        // Remove se já existe para recriar
+        const existente = document.getElementById(`campo-horas-wrapper-${ano}`);
+        if (existente) existente.remove();
+
+        // Cria container do campo de horas
+        const container = document.createElement("div");
+        container.id = `campo-horas-wrapper-${ano}`;
+        container.style.marginTop = "10px";
+        container.style.background = "#0f1d35";
+        container.style.padding = "15px";
+        container.style.borderRadius = "6px";
+        container.style.position = "relative";
+        container.style.top = "100%";
+        container.style.left = "0";
+        container.style.width = "100%";
+        container.style.zIndex = "1000";
+        container.style.boxShadow = "0 2px 10px rgba(0,0,0,0.4)";
+        container.style.color = "#fff";
+
+        // Texto "Horas cada sábado"
+        const texto = document.createElement("p");
+        texto.innerText = "Horas cada sábado";
+        texto.style.color = "#e67e22";
+        texto.style.fontSize = "12px";
+        texto.style.marginBottom = "10px";
+        container.appendChild(texto);
+
+        // Cria campos de input com valor padrão 8
+        const valores = [];
+
+        for (let i = 1; i <= qtd; i++) {
+          atualizarSoma();
+          const label = document.createElement("label");
+          label.innerText = `Sábado ${i}`;
+          label.style.display = "block";
+          label.style.color = "#ffffff";
+          label.style.fontSize = "12px";
+          label.style.marginBottom = "2px";
+          label.style.marginTop = i === 1 ? "0" : "6px";
+
+          const campo = document.createElement("input");
+          campo.type = "number";
+          campo.value = 8;
+          campo.min = 0;
+          campo.style.display = "block";
+          campo.style.marginBottom = "8px";
+          campo.style.padding = "6px";
+          campo.style.borderRadius = "4px";
+          campo.style.color = "#0f1d35";
+          campo.style.border = "1px solid #ccc";
+          campo.style.width = "100%";
+
+          campo.addEventListener("input", () => {
+            atualizarSoma();
+          });
+
+          valores.push(campo);
+          container.appendChild(label);  // adiciona o rótulo
+          container.appendChild(campo);  // adiciona o input
+        }
+
+
+        // Atualiza soma total em tempo real
+        function atualizarSoma() {
+          const total = valores.reduce((soma, c) => soma + (parseFloat(c.value) || 0), 0);
+          window[`sabadosnum-${ano}`] = total;
+          somaSabados[ano] = total;
+          console.log(total)
+        }
+
+        // Botão X para fechar
+        const fechar = document.createElement("span");
+        fechar.innerHTML = "&#10006;";
+        fechar.style.position = "absolute";
+        fechar.style.top = "5px";
+        fechar.style.right = "10px";
+        fechar.style.cursor = "pointer";
+        fechar.style.color = "#ff4d4d";
+        fechar.style.fontSize = "18px";
+        fechar.title = "Fechar";
+        fechar.addEventListener("click", () => {
+          container.remove();
+          campoAberto = null;
+        });
+        container.appendChild(fechar);
+        // Botão ✔️ verde de confirmação
+        const confirmar = document.createElement("span");
+        confirmar.innerHTML = "&#10004;";
+        confirmar.style.position = "absolute";
+        confirmar.style.top = "5px";
+        confirmar.style.left = "10px";
+        confirmar.style.cursor = "pointer";
+        confirmar.style.color = "#4CAF50"; // verde
+        confirmar.style.fontSize = "18px";
+        confirmar.title = "Confirmar";
+
+        confirmar.addEventListener("click", () => {
+          container.remove();
+          campoAberto = null;
+        });
+
+        container.appendChild(confirmar);
+
+        wrapper.appendChild(container);
+        campoAberto = ano;
+
+        // Fecha ao clicar fora
+        /*
+        setTimeout(() => {
+          const fecharFora = (e) => {
+            if (!wrapper.contains(e.target)) {
+              container.remove();
+              campoAberto = null;
+              document.removeEventListener("click", fecharFora);
+            }
+          };
+          document.addEventListener("click", fecharFora);
+        }, 50);
+        */
+      }, 50);
+    });
+  });
+});
+
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Garanta que html e body rolarem
+    document.documentElement.style.overflow = 'auto';
+    document.body.style.overflow = 'auto';
+  
+    // 2. Zere qualquer overflow: hidden em TODOS os elementos
+    document.querySelectorAll('*').forEach(el => {
+      if (getComputedStyle(el).overflow === 'hidden') {
+        el.style.overflow = 'auto';
+      }
+    });
+  
+    // 3. (Opcional) Intercepte qualquer tentativa de bloquear o scroll
+    //    cancelando event.preventDefault() em handlers de `wheel` e `touchmove`
+    ['wheel', 'touchmove'].forEach(evt =>
+      window.addEventListener(evt, e => {
+        // Se algum script chamou e.preventDefault(), isso não permite
+        if (e.cancelable) e.cancelBubble = true;
+      }, { capture: true, passive: false })
+    );
+  });
+</script>
+<script>
+  // Função que exibe os campos de estado e município conforme a seleção
+  function mostrarCampos() {
+    var tipoServidor = document.getElementById('tipo-servidor').value;
+    
+    // Esconde ambos os campos
+    document.getElementById('campos').style.display = 'block';
+  }
+</script>
+<script>
+  function proximoFormulario() {
+    // Pegando os dados dos formulários
+    const formData1 = new FormData(document.getElementById('form1'));
+    const formData2 = new FormData(document.getElementById('form2'));
+
+    // Combinando os dados dos dois formulários em um único FormData
+    const combinedFormData = new FormData();
+    const valor = document.forms["form2"]["chavekey"].value;
+
+    if (valor == 'qwert12345') {
+      //Abra o sistema de cálculos
+      document.getElementById('formularioesquerda').style.display = 'none';
+      document.getElementById('formulariodireita').style.display = 'none';
+      document.getElementById('div12').style.display = 'block';
+      
+      // Animar os formulários para fora da tela
+      const form1 = document.getElementById('form1');
+      const form2 = document.getElementById('form2');
+
+      form1.style.transform = 'translateX(-100%)';
+      form2.style.transform = 'translateX(-100%)';
+      console.log('oi')
+    } else {
+      // Adicionando os dados do form1 ao combinedFormData
+      formData1.forEach((value, key) => {
+        combinedFormData.append(key, value);
+      });
+
+      // Adicionando os dados do form2 ao combinedFormData
+      formData2.forEach((value, key) => {
+        combinedFormData.append(key, value);
+      });
+
+      // Mostrando que o formulário foi clicado
+      console.log("Formulário enviado!");
+
+      // Enviar os dados combinados via fetch para o servidor
+      fetch('https://diaslima.click:7000/clienteexterno', {
+          method: 'POST',
+          body: combinedFormData // Enviando os dados combinados
+      })
+      .then(response => response.json())  // Esperamos um JSON do servidor
+      .then(data => {
+          console.log('Resposta do servidor:', data);
+          if (data === true) {
+              // Se o servidor retornou true, continue com a navegação
+              //alert('Formulário enviado com sucesso!');
+              
+              // Ocultar os formulários e exibir o próximo
+              //document.getElementById('escritorio').style.display = 'none';
+              document.getElementById('formularioesquerda').style.display = 'none';
+              document.getElementById('formulariodireita').style.display = 'none';
+              document.getElementById('div12').style.display = 'block';
+              
+              // Animar os formulários para fora da tela
+              const form1 = document.getElementById('form1');
+              const form2 = document.getElementById('form2');
+
+              form1.style.transform = 'translateX(-100%)';
+              form2.style.transform = 'translateX(-100%)';
+
+          } else {
+              // Caso o servidor retorne false, mostre um erro ou alerta
+              alert('Erro no envio dos dados. Por favor, verifique e tente novamente.');
+          }
+      })
+      .catch((error) => {
+          console.error('Erro:', error);
+          alert('Houve um erro ao enviar os dados.');
+      });
+    }
+  }
+</script>
+
+
+</html>

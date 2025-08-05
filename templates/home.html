@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>home</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .main-content {
+            margin-left: 250px; /* Espaço para a sidebar */
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .main-content.full-width {
+            margin-left: 0;
+        }
+        
+        .verse-box {
+            background-color: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            max-width: 500px;
+            text-align: center;
+            margin: 20px auto;
+        }
+        
+        .verse-box h2 {
+            color: #333;
+            margin-top: 0;
+        }
+        
+        .verse-box p {
+            font-size: 1.2em;
+            color: #555;
+        }
+        
+        .verse-box footer {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #888;
+            cursor: pointer;
+        }
+        
+        .verse-box footer:hover {
+            color: #007bff;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header-container {
+            background: linear-gradient(135deg, #e0f7fa, #ffffff);
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: fadeInUp 0.6s ease-out;
+            border: 2px solid #b2ebf2;
+        }
+
+        .header-container::before {
+            content: "👋";
+            font-size: 30px;
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            animation: wave 2s infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            50% { transform: rotate(-10deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header img {
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            border: 3px solid #00bcd4;
+            box-shadow: 0 0 8px rgba(0, 188, 212, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .header img:hover {
+            transform: scale(1.05);
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #00796b;
+            font-size: 1.6em;
+            font-weight: 600;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .options-wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .options-container {
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .options-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .button-group a {
+            text-decoration: none;
+        }
+
+        .projeto-button {
+            width: 280px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #007bff;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .projeto-button span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .projeto-button img {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .projeto-button:hover {
+            background-color: #1A2B44;
+            transform: translateY(-2px);
+            color: #ffffff;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+         
+        .outer-container {
+            background-color: #1A2B44;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            width: 200px;
+            height: auto;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 10px;
+            }
+            
+            .projeto-button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header img {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            .outer-container {
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    
+    <div class="sidebar" id="sidebar">
+        <h3>Menu</h3>
+        <a href="/usuario">Perfil</a>
+        <a href="/logout" class="logout-btn">Sair</a>
+    </div>
+    
+    <div class="main-content" id="main-content">
+        <div class="content-wrapper">
+            <div class="header-container">
+                <div class="header">
+                    <img src="{{ url_for('static', filename=nomedoarquivo) }}" alt="Perfil">
+                    <h2>Bem-vindo(a), {{ nome }}!</h2>
+                </div>
+            </div>
+            
+            <div class="outer-container">
+                <img src="{{ url_for('static', filename='imgdoc/logodiaslimaalt.jpg') }}" alt="Logo Dias Lima" class="logo">
+                
+                <div class="options-wrapper">
+                    <div class="options-container">
+                        <h3>O que vamos fazer hoje?</h3>
+                        <div class="button-group">
+                            <a href="/projef" class="projeto-button">
+                                <span>
+                                    <img src="{{ url_for('static', filename='imgdoc/1395482.png') }}" alt="Ícone PROJEF">
+                                    Emitir índice de correção monetária-PROJEF
+                                </span>                   
+                            </a>
+                            <a href="/portal1" class="projeto-button">
+                                <span>
+                                    <img src="{{ url_for('static', filename='imgdoc/272369.png') }}" alt="Ícone Cálculos">
+                                    Cálculos em geral
+                                </span>
+                            </a> 
+                            <a href="/menu2" class="projeto-button">
+                                <span>
+                                    <img src="{{ url_for('static', filename='imgdoc/3126647.png') }}" alt="Ícone Clientes">
+                                    Clientes e senha
+                                </span>
+                            </a> 
+                            <a href="/escalasonline" class="projeto-button">
+                                <span>
+                                    <img src="{{ url_for('static', filename='imgdoc/9771721.png') }}" alt="Ícone Escalas">
+                                    Escalas dos servidores
+                                </span>
+                            </a> 
+                            <a href="/acompanharcadastrosinss" class="projeto-button">
+                                <span>
+                                    <img src="{{ url_for('static', filename='imgdoc/inss-logo.png') }}" alt="Ícone INSS">
+                                    INSS
+                                </span>
+                            </a> 
+                        </div>                
+                    </div>
+                </div>
+            </div>
+            
+            <div class="verse-box">
+                <h2>Versículo do Dia</h2>
+                <p id="verse-text">{{mensagem}}</p>
+                <footer id="copy-verse">Copiar</footer>
+                <div id="toast" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); 
+                    background-color: #333; color: #fff; padding: 12px 24px; border-radius: 8px; opacity: 0; 
+                    pointer-events: none; transition: opacity 0.3s ease; z-index: 9999; font-family: Arial, sans-serif;">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const copyBtn = document.getElementById('copy-verse');
+            const verseText = document.getElementById('verse-text');
+
+            if (copyBtn && verseText) {
+                copyBtn.addEventListener('click', () => {
+                    const textToCopy = verseText.innerText;
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(textToCopy).then(() => {
+                            alert('Versículo copiado para a área de transferência!');
+                        }).catch(() => {
+                            fallbackCopyText(textToCopy);
+                        });
+                    } else {
+                        fallbackCopyText(textToCopy);
+                    }
+                });
+            }
+        });
+        function showToast(message, duration = 2000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            toast.style.pointerEvents = 'auto';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.pointerEvents = 'none';
+            }, duration);
+        }
+        function fallbackCopyText(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Versículo copiado para a área de transferência!');
+                } else {
+                    showToast('Não foi possível copiar o versículo.');
+                }
+            } catch (err) {
+                showToast('Erro ao copiar o versículo.');
+            }
+            document.body.removeChild(tempInput);
+        }
+    </script>
+</body>
+</html>
+

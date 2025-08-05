@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Nome e CPF</title>
+    <!-- Adiciona o CSS do Bootstrap -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar/sidebar.css') }}">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        .error {
+            color: red;
+            font-size: 0.9em;
+        }
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 0.25rem;
+            padding: 1rem;
+            max-width: 500px;
+            text-align: center;
+        }
+        #observacoes {
+            width: 100%; /* Para ocupar toda a largura disponível do contêiner pai */
+            max-width: 600px; /* Limita a largura máxima */
+            margin: 0 auto; /* Centraliza o elemento */
+            resize: none; /* Remove a capacidade do usuário de redimensionar a área de texto */
+        }
+        
+        
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <img src="{{ url_for('static', filename='imgdoc/card.png') }}" id="menu-icon" width="40" height="40">
+    </div>
+    <div class="sidebar-container">
+        <div class="sidebar" id="sidebar">
+            <h3>Menu</h3>
+            <a href="/home">Home</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="form-container">
+            {% if dados %}
+            <div class="success-message">
+                {{ dados }}
+            </div>
+            {% endif %}
+            <form id="formulario" action="/cadastrarcliente" method="post">
+                <div class="form-group">
+                    <label for="nome">Nome:</label>
+                    <input type="text" class="form-control" id="nome" name="nome" minlength="3" required>
+                    <span id="nomeError" class="error d-none">Nome deve ter pelo menos 3 caracteres e não conter números ou símbolos.</span>
+                </div>
+                <div class="form-group">
+                    <label for="cpf">CPF:</label>
+                    <input type="text" class="form-control" id="cpf" name="cpf" maxlength="14" required>
+                    <span id="cpfError" class="error d-none">CPF deve ser preenchido completamente no formato 123.123.123-12.</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="enviar" disabled>Enviar</button>
+                <div class="form-group">
+                    <label for="observacoes">Observações:</label>
+                    <textarea class="form-control" id="observacoes" name="observacoes" maxlength="225" rows="7"></textarea>
+                </div>                               
+            </form>
+        </div>
+    </div>
+
+    <!-- Adiciona o JavaScript do Bootstrap e jQuery -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src='{{ url_for('static', filename='sidebar/sidebar.js') }}'></script>
+    <script>
+        const card2Url = "{{ url_for('static', filename='imgdoc/card2.png') }}";
+        const cardUrl = "{{ url_for('static', filename='imgdoc/card.png') }}";
+        const nomeInput = document.getElementById('nome');
+        const cpfInput = document.getElementById('cpf');
+        const enviarButton = document.getElementById('enviar');
+        const nomeError = document.getElementById('nomeError');
+        const cpfError = document.getElementById('cpfError');
+
+        function validarNome() {
+            const nomeValue = nomeInput.value;
+            const nomeValido = /^[a-zA-Z\s]{3,}$/.test(nomeValue);
+            
+            if (!nomeValido) {
+                nomeError.classList.remove('d-none');
+            } else {
+                nomeError.classList.add('d-none');
+            }
+
+            return nomeValido;
+        }
+
+        function formatarCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');  // Remove tudo que não é dígito
+            if (cpf.length > 3) cpf = cpf.replace(/(\d{3})(\d)/, '$1.$2');
+            if (cpf.length > 7) cpf = cpf.replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3');
+            if (cpf.length > 11) cpf = cpf.replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4');
+            return cpf;
+        }
+
+        function validarCPF() {
+            const cpfValue = cpfInput.value;
+            const cpfValido = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(cpfValue);
+
+            if (!cpfValido) {
+                cpfError.classList.remove('d-none');
+            } else {
+                cpfError.classList.add('d-none');
+            }
+
+            return cpfValido;
+        }
+
+        function atualizarEstadoBotaoEnviar() {
+            const nomeValido = validarNome();
+            const cpfValido = validarCPF();
+            enviarButton.disabled = !(nomeValido && cpfValido);
+        }
+
+        nomeInput.addEventListener('input', function () {
+            nomeInput.value = nomeInput.value.replace(/[^a-zA-Z\s]/g, ''); // Remove caracteres inválidos
+            validarNome();
+            atualizarEstadoBotaoEnviar();
+        });
+
+        cpfInput.addEventListener('input', function () {
+            cpfInput.value = formatarCPF(cpfInput.value);
+            validarCPF();
+            atualizarEstadoBotaoEnviar();
+        });
+    </script>
+</body>
+</html>
